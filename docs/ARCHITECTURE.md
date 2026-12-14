@@ -54,7 +54,7 @@ La implementación y el estado real del actualizador están documentados en [doc
 - GPUi Shell está en desarrollo temprano; validar compilación y estabilidad.
 - Confirmar portal XDG, sesión y dependencias.
 - Validar actualizaciones desde versiones previas en VM.
-- Diseñar claves, firmas, publicación atómica y recuperación de paquetes.
+- Implementar el bootstrap de confianza, keyring package, publicación atómica y recuperación de paquetes según [TRUST_BOOTSTRAP.md](TRUST_BOOTSTRAP.md).
 - Probar suspensión, reanudación, brillo, Wi-Fi, Bluetooth, audio, cámara y batería.
 
 ## Fuera de alcance por ahora
