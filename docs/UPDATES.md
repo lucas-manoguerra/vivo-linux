@@ -12,13 +12,13 @@ Una instalación de Vivo Linux debe poder recibir mantenimiento después de inst
 
 ## Comando de actualización
 
-El comando de usuario previsto es:
+El comando de usuario previsto, una vez distribuido por el paquete del sistema, será:
 
 ```sh
 vivo-update
 ```
 
-El script actual es un envoltorio pequeño de `pacman -Syu`: solicita privilegios con sudo y realiza una actualización completa, no una sincronización aislada de bases de datos. Se niega a ejecutarse dentro de la sesión Live. También se puede usar directamente:
+Durante el desarrollo, el script del repositorio se puede probar manualmente en una instalación Arch persistente con `bash scripts/vivo-update`. El script actual es un envoltorio pequeño de `pacman -Syu`: solicita privilegios con sudo y realiza una actualización completa, no una sincronización aislada de bases de datos. Se niega a ejecutarse dentro de la sesión Live. También se puede usar directamente:
 
 ```sh
 sudo pacman -Syu
