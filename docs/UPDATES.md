@@ -62,8 +62,10 @@ Los cambios de configuración deben instalarse de forma conservadora: respetar a
 
 ## Estado actual y pendientes
 
-Implementado: paquete Arch inicial `vivo-linux-system 0.1.0-2`, PKGBUILD y `.SRCINFO` sincronizados, construcción en CI y pruebas de contenido e instalación/reinstalación en un root temporal aislado. El paquete instala `vivo-update` y las configuraciones predeterminadas bajo `/usr/share/vivo-linux/defaults/`, sin sobrescribir las preferencias del usuario. El artefacto de CI es temporal y no debe tratarse como canal de distribución estable.
+Implementado: paquete Arch inicial `vivo-linux-system 0.1.0-2`, PKGBUILD y `.SRCINFO` sincronizados, construcción en CI y pruebas aisladas de contenido, instalación y actualización real desde un `pkgrel` anterior al actual. La prueba confirma que se conservan configuraciones personalizadas. El artefacto de CI es temporal y no debe tratarse como canal de distribución estable.
 
-Pendiente: repositorio binario firmado, clave pública oficial, canal estable, CI de publicación y migraciones de configuración. Hasta entonces, `vivo-update` actualiza únicamente los repositorios pacman configurados en el equipo; no convierte automáticamente los commits de GitHub en actualizaciones instalables.
+También existe `scripts/build-pacman-repo`, que construye en un directorio nuevo una base de datos pacman firmada y firma cada paquete. Verifica localmente las firmas y se niega a sobrescribir un destino existente. `scripts/test-pacman-repo` prueba el proceso con una clave efímera; CI ejecuta esa prueba sobre el paquete recién construido.
 
-La prueba actual reinstala la misma versión; todavía falta probar una actualización real entre dos versiones distintas y verificar la migración de configuraciones. No habilitar un repositorio Vivo ficticio ni confiar en paquetes sin firma.
+Pendiente: clave de firma de producción, huella pública oficial, canal estable, publicación atómica en un hosting HTTPS, bootstrap de confianza en instalaciones nuevas, rotación/revocación de claves y migraciones de configuración. Hasta entonces, `vivo-update` actualiza únicamente los repositorios pacman configurados en el equipo; no convierte automáticamente los commits de GitHub en actualizaciones instalables.
+
+No habilitar un repositorio Vivo ficticio ni confiar en paquetes sin firma. El flujo de CI demuestra la mecánica criptográfica con una clave descartable, no la custodia de una clave de producción.
