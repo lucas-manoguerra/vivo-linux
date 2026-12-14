@@ -43,8 +43,8 @@ test -n "$REVOKED_FPR"
 test "$TRUSTED_FPR" != "$REVOKED_FPR"
 
 gpg --batch --export "$TRUSTED_FPR" "$REVOKED_FPR" > "$KEY_DIR/vivo.gpg"
-printf '%s:6:\\n' "$TRUSTED_FPR" > "$KEY_DIR/vivo-trusted"
-printf '%s\\n' "$REVOKED_FPR" > "$KEY_DIR/vivo-revoked"
+printf '%s:6:\n' "$TRUSTED_FPR" > "$KEY_DIR/vivo-trusted"
+printf '%s\n' "$REVOKED_FPR" > "$KEY_DIR/vivo-revoked"
 bash scripts/validate-vivo-keyring "$KEY_DIR" "$TRUSTED_FPR"
 
 chown -R vivo-keyring-ci:vivo-keyring-ci "$TEMP"
