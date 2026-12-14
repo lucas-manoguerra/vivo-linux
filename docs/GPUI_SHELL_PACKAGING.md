@@ -197,6 +197,31 @@ This confirms that the pinned upstream source compiles on Arch with Rust
 is required upstream, that the application runs under Niri, or that its source
 and bundled assets may be redistributed.
 
+
+## Successful clean Arch build with runtime-helper checks — 2026-12-14
+
+The third dedicated build investigation completed successfully:
+https://github.com/lucas-manoguerra/vivo-linux/actions/runs/49421399032
+
+- Run: `3`, conclusion: success; source commit in Vivo Linux:
+  `fd4df2dcc63ab817d9a0e2e2dc14138730b5fe829b3f4206e5d1d246ee485ab5`.
+- The build again used upstream GPUi Shell `v0.1.3`, immutable source commit
+  `ca401c191a5eb05d8078ab758a785a97ba3598a9`, and Rust `1.100.1`.
+- Command: `cargo +1.100.1 build --release --locked -p gpuishell`.
+- The workflow verified the executable, checked ELF metadata and dynamic
+  library resolution, and confirmed `matugen`, `wl-copy`, and `wl-paste`
+  are available in the clean Arch build container.
+- No binary was uploaded, packaged, installed, executed, or distributed.
+
+The matching main CI run #142 also succeeded:
+https://github.com/lucas-manoguerra/vivo-linux/actions/runs/49421399091
+
+This is stronger build-environment evidence than the first successful run,
+but it remains a compile and dependency-presence check only. It does not
+validate graphical runtime behavior, dynamically loaded integrations, the
+complete runtime closure, or redistribution rights. The licensing and desktop
+integration gates below remain unchanged.
+
 The Nix-specific bindgen workaround was not needed in this successful clean
 Arch build. Keep the licensing, package construction, runtime dependency, and
 Niri/Wayland integration blockers below in force. GPUi Shell remains excluded
