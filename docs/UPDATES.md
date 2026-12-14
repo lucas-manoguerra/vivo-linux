@@ -7,18 +7,18 @@ Una instalación de Vivo Linux debe poder recibir mantenimiento después de inst
 ## Capas de actualización
 
 1. **Arch Linux:** kernel, firmware, bibliotecas y aplicaciones de los repositorios oficiales. Se mantienen mediante una actualización completa con `pacman -Syu`.
-2. **Vivo Linux:** un paquete versionado, previsto como `vivo-linux-system`, distribuirá configuraciones predeterminadas, unidades systemd, scripts y metadatos propios de la distribución. Los cambios en el repositorio Git solo llegarán a instalaciones cuando se publiquen como una nueva versión de ese paquete.
+2. **Vivo Linux:** el paquete inicial `vivo-linux-system` distribuye el comando `vivo-update` y configuraciones predeterminadas. Los cambios en el repositorio Git solo llegarán a instalaciones cuando se publiquen como una nueva versión de ese paquete.
 3. **Componentes de escritorio:** Niri y GPUi Shell se actualizarán mediante paquetes con versiones y dependencias declaradas. No se deben descargar binarios o ejecutar `git pull` como método de actualización del sistema.
 
 ## Comando de actualización
 
-El comando de usuario previsto, una vez distribuido por el paquete del sistema, será:
+El comando disponible en el paquete inicial es:
 
 ```sh
 vivo-update
 ```
 
-Durante el desarrollo, el script del repositorio se puede probar manualmente en una instalación Arch persistente con `bash scripts/vivo-update`. El script actual es un envoltorio pequeño de `pacman -Syu`: solicita privilegios con sudo y realiza una actualización completa, no una sincronización aislada de bases de datos. Se niega a ejecutarse dentro de la sesión Live. También se puede usar directamente:
+El script es un envoltorio pequeño de `pacman -Syu`: solicita privilegios con sudo y realiza una actualización completa, no una sincronización aislada de bases de datos. Se niega a ejecutarse dentro de la sesión Live. También se puede usar directamente:
 
 ```sh
 sudo pacman -Syu
@@ -62,8 +62,8 @@ Los cambios de configuración deben instalarse de forma conservadora: respetar a
 
 ## Estado actual y pendientes
 
-Implementado en el repositorio: `scripts/vivo-update` y un PKGBUILD inicial para `vivo-linux-system`. El paquete instala el comando `vivo-update` y publica las configuraciones predeterminadas en `/usr/share/vivo-linux/defaults/`, sin sobrescribir las preferencias del usuario. Puede construirse localmente siguiendo [packaging/vivo-linux-system/README.md](../packaging/vivo-linux-system/README.md).
+Implementado: paquete Arch inicial `vivo-linux-system 0.1.0-2`, PKGBUILD y `.SRCINFO` sincronizados, construcción en CI y pruebas de contenido e instalación/reinstalación en un root temporal aislado. El paquete instala `vivo-update` y las configuraciones predeterminadas bajo `/usr/share/vivo-linux/defaults/`, sin sobrescribir las preferencias del usuario. El artefacto de CI es temporal y no debe tratarse como canal de distribución estable.
 
-Todavía no implementado: paquete `vivo-linux-system`, repositorio binario firmado, clave pública oficial, canal estable, CI de compilación/publicación y migraciones de configuración. Hasta entonces, `vivo-update` actualizará únicamente los repositorios configurados en el equipo; no convierte automáticamente los commits de GitHub en actualizaciones instalables.
+Pendiente: repositorio binario firmado, clave pública oficial, canal estable, CI de publicación y migraciones de configuración. Hasta entonces, `vivo-update` actualiza únicamente los repositorios pacman configurados en el equipo; no convierte automáticamente los commits de GitHub en actualizaciones instalables.
 
-No habilitar un repositorio Vivo ficticio ni confiar en paquetes sin firma. La publicación se completará antes de declarar disponible el canal de actualizaciones propias.
+La prueba actual reinstala la misma versión; todavía falta probar una actualización real entre dos versiones distintas y verificar la migración de configuraciones. No habilitar un repositorio Vivo ficticio ni confiar en paquetes sin firma.
