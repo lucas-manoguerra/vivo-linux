@@ -1,9 +1,9 @@
 # vivo-linux
 
 **Distribución Linux personalizada basada en Arch Linux para ASUS VivoBook.**  
-**Estado:** configuración inicial del escritorio y selección de paquetes; perfil archiso todavía incompleto.
+**Estado:** desarrollo temprano; perfil archiso y sistema de actualización todavía no validados en una ISO o instalación real.
 
-El objetivo es construir un sistema reproducible, mantenible y adaptado inicialmente al ASUS VivoBook X512DAP_F512DA. La prioridad es validar compatibilidad y estabilidad antes de realizar optimizaciones.
+El objetivo es construir un sistema reproducible, mantenible y actualizable durante toda su vida útil. La ISO es solo el medio inicial: las actualizaciones posteriores se distribuirán con pacman.
 
 ## Plataforma prevista
 
@@ -14,8 +14,7 @@ El objetivo es construir un sistema reproducible, mantenible y adaptado inicialm
 - **Red:** NetworkManager.
 - **Servicios:** systemd.
 - **Imagen Live:** archiso.
-
-niri y GPUi Shell se integrarán inicialmente con sus configuraciones upstream, sin modificaciones propias. GPUi Shell se considera experimental hasta validar compilación, inicio y estabilidad.
+- **Actualizaciones:** pacman y, cuando esté publicado, un repositorio propio firmado de Vivo Linux.
 
 ## Hardware objetivo
 
@@ -30,6 +29,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 ## Documentación
 
 - [Arquitectura y decisiones técnicas](docs/ARCHITECTURE.md)
+- [Actualizaciones y distribución de paquetes](docs/UPDATES.md)
 - [Inventario de hardware](docs/HARDWARE.md)
 - [Diseño e integración del escritorio](docs/DESKTOP.md)
 - [Plan de pruebas y criterios de aceptación](docs/TESTING.md)
@@ -42,13 +42,14 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 ## Hoja de ruta
 
 1. Documentar arquitectura y hardware. (completado)
-2. Seleccionar paquetes y preparar configuraciones iniciales de escritorio. (en curso)
-3. Preparar el perfil archiso y definir el usuario/sesión Live. (overlay inicial incorporado; pendiente validar)
-4. Empaquetar GPUi Shell de forma reproducible e integrar la sesión.
-5. Construir una ISO y probarla en una máquina virtual.
-6. Probar la sesión Live en el VivoBook y validar el hardware.
-7. Medir rendimiento, consumo y estabilidad; corregir problemas.
-8. Evaluar una eventual instalación solo con autorización expresa.
+2. Seleccionar paquetes y preparar configuraciones iniciales. (en curso)
+3. Preparar perfil archiso y sesión Live. (pendiente validar en ISO)
+4. Empaquetar GPUi Shell de forma reproducible.
+5. Implementar paquete `vivo-linux-system`, repositorio firmado y CI de publicación.
+6. Construir una ISO y probarla en una máquina virtual.
+7. Validar instalación, actualización y recuperación en VM.
+8. Probar la sesión Live en el VivoBook y validar el hardware.
+9. Evaluar una eventual instalación solo con autorización expresa.
 
 ## Seguridad durante el desarrollo
 
@@ -56,4 +57,4 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El repositorio ya contiene un script de preparación del perfil archiso y un overlay inicial para una cuenta Live sin privilegios que inicia niri-session en TTY1. La secuencia aún no ha sido probada en una ISO. GPUi Shell sigue pendiente de empaquetado reproducible; todavía no existe una ISO funcional ni un perfil validado. No considerar el proyecto listo para uso diario hasta superar las etapas de prueba.
+El repositorio contiene un script de preparación de archiso, un overlay inicial para una cuenta Live y el comando `vivo-update`, que ejecuta una actualización completa de pacman en instalaciones persistentes. El repositorio binario propio, los paquetes Vivo firmados y el proceso CI de publicación todavía no están implementados. GPUi Shell también sigue pendiente de empaquetado reproducible. No existe aún una ISO funcional ni un sistema validado para uso diario.
