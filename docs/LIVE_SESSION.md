@@ -22,6 +22,20 @@ La contraseña de root queda bloqueada en el overlay. El usuario Live no recibe 
 - No se debe añadir el usuario Live a `wheel` ni habilitar sudo sin una necesidad concreta y revisión.
 - El acceso administrativo para depuración debe hacerse de forma explícita desde una consola Live, nunca mediante una sesión gráfica como root.
 
+## Confianza de paquetes en la imagen de desarrollo
+
+La imagen Live de desarrollo no configura un repositorio Vivo ni instala
+`vivo-linux-keyring`. No existe todavía una clave de publicación aprobada ni
+un canal independiente para verificar su huella. Esta omisión es deliberada:
+la sesión Live puede probar el escritorio y el hardware, pero no debe crear una
+raíz de confianza de paquetes ficticia. CI comprueba que la lista de paquetes
+y el overlay no introduzcan accidentalmente esa configuración.
+
+La futura activación requerirá identidad y custodia de claves aprobadas,
+fingerprint publicado por un canal independiente, paquete keyring revisado y
+pruebas de instalación/actualización con `SigLevel = Required TrustedOnly`.
+Hasta entonces, no añadir el paquete ni un bloque de repositorio Vivo a la ISO.
+
 ## Validación obligatoria en VM
 
 Antes de usar una ISO en el VivoBook, verificar:
