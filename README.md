@@ -30,6 +30,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 - [Arquitectura y decisiones técnicas](docs/ARCHITECTURE.md)
 - [Actualizaciones y distribución de paquetes](docs/UPDATES.md)
+- [Empaquetado del sistema Vivo Linux](packaging/vivo-linux-system/README.md)
 - [Inventario de hardware](docs/HARDWARE.md)
 - [Diseño e integración del escritorio](docs/DESKTOP.md)
 - [Plan de pruebas y criterios de aceptación](docs/TESTING.md)
@@ -45,7 +46,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 2. Seleccionar paquetes y preparar configuraciones iniciales. (en curso)
 3. Preparar perfil archiso y sesión Live. (pendiente validar en ISO)
 4. Empaquetar GPUi Shell de forma reproducible.
-5. Implementar paquete `vivo-linux-system`, repositorio firmado y CI de publicación.
+5. Completar y validar el paquete `vivo-linux-system`; después, repositorio firmado y CI de publicación.
 6. Construir una ISO y probarla en una máquina virtual.
 7. Validar instalación, actualización y recuperación en VM.
 8. Probar la sesión Live en el VivoBook y validar el hardware.
