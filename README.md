@@ -35,6 +35,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 - [Plan de pruebas y criterios de aceptación](docs/TESTING.md)
 - [Selección inicial de paquetes](build/archiso/packages.x86_64)
 - [Estado de la construcción con archiso](build/archiso/README.md)
+- [Diseño y validación de la sesión Live](docs/LIVE_SESSION.md)
 - [Configuración inicial de niri](desktop/niri/config.kdl)
 - [Configuración inicial de GPUi Shell](desktop/gpui-shell/config.toml)
 
@@ -42,7 +43,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 1. Documentar arquitectura y hardware. (completado)
 2. Seleccionar paquetes y preparar configuraciones iniciales de escritorio. (en curso)
-3. Completar el perfil archiso y el overlay Live.
+3. Preparar el perfil archiso y definir el usuario/sesión Live. (overlay inicial incorporado; pendiente validar)
 4. Empaquetar GPUi Shell de forma reproducible e integrar la sesión.
 5. Construir una ISO y probarla en una máquina virtual.
 6. Probar la sesión Live en el VivoBook y validar el hardware.
@@ -55,4 +56,4 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El repositorio ya contiene documentación, lista inicial de paquetes y configuraciones preliminares para niri y GPUi Shell. Todavía no existe una ISO funcional ni un perfil archiso validado. No considerar el proyecto listo para uso diario hasta superar las etapas de prueba.
+El repositorio ya contiene un script de preparación del perfil archiso y un overlay inicial para una cuenta Live sin privilegios que inicia niri-session en TTY1. La secuencia aún no ha sido probada en una ISO. GPUi Shell sigue pendiente de empaquetado reproducible; todavía no existe una ISO funcional ni un perfil validado. No considerar el proyecto listo para uso diario hasta superar las etapas de prueba.
