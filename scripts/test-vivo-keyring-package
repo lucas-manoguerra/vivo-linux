@@ -65,4 +65,61 @@ for path in \
   }
 done
 
-printf 'Guarded Vivo keyring package build and payload checks passed (ephemeral CI keys only).\\n'
+
+# Exercise pacman install, upgrade, and removal in an isolated filesystem root.
+# Signature checks are disabled only for these locally built ephemeral fixtures;
+# production repository clients must continue to use Required TrustedOnly.
+ROOT="$TEMP/pacman-root"
+PACMAN_CONF="$TEMP/pacman.conf"
+mkdir -p "$ROOT/etc" "$ROOT/var/lib/pacman" "$ROOT/var/cache/pacman/pkg" \
+  "$ROOT/usr/share/vivo-linux-ci"
+printf 'preserve unrelated data\n' > "$ROOT/usr/share/vivo-linux-ci/keep.txt"
+cat > "$PACMAN_CONF" <<'EOF'
+[options]
+Architecture = auto
+SigLevel = Never
+LocalFileSigLevel = Never
+CacheDir = /var/cache/pacman/pkg
+EOF
+
+# Build a second package release from the same reviewed public-key fixture.
+UPGRADE_DIR="$TEMP/upgrade-build"
+mkdir -p "$UPGRADE_DIR"
+cp "$BUILD_DIR/PKGBUILD" "$UPGRADE_DIR/PKGBUILD"
+sed -i 's/^pkgrel=1$/pkgrel=2/' "$UPGRADE_DIR/PKGBUILD"
+chown -R vivo-keyring-ci:vivo-keyring-ci "$UPGRADE_DIR"
+su vivo-keyring-ci -s /bin/bash -c \
+  "cd '$UPGRADE_DIR' && VIVO_KEYRING_SOURCE_DIR='$KEY_DIR' VIVO_KEYRING_FINGERPRINT='$TRUSTED_FPR' makepkg --cleanbuild --nodeps --noconfirm"
+UPGRADE_PACKAGE=$(find "$UPGRADE_DIR" -maxdepth 1 -name 'vivo-linux-keyring-*.pkg.tar.zst' -print -quit)
+test -n "$UPGRADE_PACKAGE"
+
+pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$PACMAN_CONF" --noconfirm -U "$PACKAGE"
+pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$PACMAN_CONF" -Q vivo-linux-keyring >/dev/null
+for path in vivo.gpg vivo-trusted vivo-revoked; do
+  test -f "$ROOT/usr/share/pacman/keyrings/$path"
+done
+
+pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$PACMAN_CONF" --noconfirm -U "$UPGRADE_PACKAGE"
+test "$(pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$PACMAN_CONF" -Q vivo-linux-keyring | awk '{print $2}')" = '0.1.0-2'
+test -f "$ROOT/usr/share/pacman/keyrings/vivo.gpg"
+
+pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$PACMAN_CONF" --noconfirm -R vivo-linux-keyring
+if pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$PACMAN_CONF" -Q vivo-linux-keyring >/dev/null 2>&1; then
+  printf 'Package remains installed after removal.\n' >&2
+  exit 1
+fi
+for path in vivo.gpg vivo-trusted vivo-revoked; do
+  if test -e "$ROOT/usr/share/pacman/keyrings/$path"; then
+    printf 'Package-owned keyring path remains after removal: %s\n' "$path" >&2
+    exit 1
+  fi
+done
+test "$(cat "$ROOT/usr/share/vivo-linux-ci/keep.txt")" = 'preserve unrelated data'
+
+printf 'Guarded Vivo keyring package build, payload, install, upgrade, and removal checks passed (ephemeral CI keys only).\n'
