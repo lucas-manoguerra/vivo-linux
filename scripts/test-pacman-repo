@@ -16,8 +16,8 @@ trap cleanup EXIT
 export GNUPGHOME="$TEMP/gnupg"
 mkdir -m 0700 "$GNUPGHOME"
 
-gpg --batch --passphrase '' --quick-generate-key \\
-  'Vivo Linux CI Signing Test <ci-signing@vivo-linux.invalid>' ed25519 sign 0
+IDENTITY='Vivo Linux CI Signing Test <ci-signing@vivo-linux.invalid>'
+gpg --batch --passphrase '' --quick-generate-key "$IDENTITY" ed25519 sign 0
 KEY=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" {print $10; exit}')
 test -n "$KEY"
 
