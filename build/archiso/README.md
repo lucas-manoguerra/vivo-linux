@@ -2,45 +2,48 @@
 
 ## Estado
 
-Este directorio contiene la primera selección de paquetes y los ajustes del escritorio. **Todavía no es un perfil archiso completo ni genera una ISO por sí solo.** Faltan incorporar y revisar los archivos de arranque del perfil oficial `releng`, el overlay de `airootfs`, el usuario Live y el arranque de sesión.
+Este directorio contiene la selección inicial de paquetes y un script para preparar un perfil de trabajo a partir del perfil oficial `releng` instalado por el paquete `archiso`. La preparación del perfil no significa que la ISO ya sea funcional: el usuario Live, el inicio automático de sesión gráfica y la integración de GPUi Shell siguen pendientes de implementación y validación.
 
-## Selección inicial
+## Requisitos del host
 
-La lista está en [packages.x86_64](packages.x86_64). Es una selección de trabajo, no una lista definitiva. Los paquetes se deben comprobar contra los repositorios oficiales de Arch en el momento de construir.
-
-GPUi Shell todavía no figura como paquete instalable: upstream ofrece una flake de Nix y documenta compilación con Rust nightly y bibliotecas del sistema. Antes de incorporarlo a la ISO hay que decidir cómo producir un paquete versionado y reproducible, idealmente mediante un PKGBUILD mantenido por este proyecto y con revisión de dependencias.
-
-## Crear el perfil de trabajo
-
-En un host Arch Linux actualizado, instalar las herramientas de construcción necesarias:
+En un host Arch Linux actualizado:
 
 ```sh
 sudo pacman -S --needed archiso git
 ```
 
-Copiar el perfil oficial `releng` a un directorio de trabajo fuera del repositorio del paquete:
+El perfil de referencia se toma de `/usr/share/archiso/configs/releng`. Si está en otra ubicación, se puede indicar mediante `ARCHISO_RELENG_DIR`.
+
+## Preparar el perfil
+
+Desde la raíz del repositorio:
 
 ```sh
-cp -a /usr/share/archiso/configs/releng ./profile
+bash build/archiso/build.sh --prepare-only
 ```
 
-Luego reemplazar el archivo `profile/packages.x86_64` por la lista versionada de este directorio y aplicar los overlays de `airootfs` una vez que estén implementados.
+El script copia el perfil oficial a `build/archiso/.work/profile`, sustituye `packages.x86_64` por la lista versionada y coloca las configuraciones de Niri y GPUi Shell en `/etc/skel` dentro del overlay. El modo predeterminado es `--prepare-only`: no compila la ISO.
 
-La documentación de archiso describe el perfil y sus archivos obligatorios: https://github.com/archlinux/archiso/blob/master/docs/README.profile.rst
-
-## Construcción (cuando el perfil esté completo)
+Cuando el perfil Live esté completado y revisado, se podrá solicitar explícitamente la compilación:
 
 ```sh
-sudo mkarchiso -v -w /var/tmp/vivo-linux-work -o ./out ./profile
-sha256sum ./out/*.iso
+sudo bash build/archiso/build.sh --build
 ```
 
-No ejecutar este comando hasta que el perfil haya sido completado y revisado. El uso de `sudo` depende del entorno de construcción y permisos; la documentación de archiso también contempla ejecución sin privilegios cuando el host soporta user namespaces.
+La salida quedará en `build/archiso/out` y el área de trabajo en `build/archiso/.work`. Ambos directorios están excluidos de Git.
 
-## Criterios
+## Límites de seguridad
 
-- No añadir un instalador automático.
-- No añadir scripts que particionen o escriban discos.
-- La ISO debe arrancar en modo Live.
-- La compilación de GPUi Shell debe fijar una revisión concreta y registrar toolchain y dependencias.
-- La ISO debe probarse primero en una VM UEFI.
+- El script solo elimina y recrea `build/archiso/.work/profile`; no modifica archivos fuera de `build/archiso/.work` ni `build/archiso/out`.
+- No particiona, formatea, monta ni instala en discos físicos.
+- No incorpora un instalador automático.
+- La ISO debe probarse primero en una VM con UEFI; después, como Live USB sin instalar.
+- No se debe instalar en el VivoBook hasta completar y aprobar las pruebas de hardware y recuperación.
+
+## Selección de paquetes
+
+La lista de [packages.x86_64](packages.x86_64) es provisional. Debe comprobarse contra los repositorios de Arch al preparar la primera compilación.
+
+GPUi Shell aún requiere una estrategia de empaquetado reproducible. Su upstream utiliza una flake de Nix y un toolchain Rust definido por el proyecto; no se debe añadir una compilación flotante desde `main` a la ISO como si fuera un paquete versionado.
+
+Documentación de referencia: https://github.com/archlinux/archiso/blob/master/docs/README.profile.rst
