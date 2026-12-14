@@ -26,7 +26,7 @@ jobs:
             archlinux:latest \
             bash -euxo pipefail -c '
               pacman -Syu --noconfirm
-              pacman -S --noconfirm --needed bash base-devel git shellcheck niri systemd
+              pacman -S --noconfirm --needed bash base-devel git shellcheck niri systemd archiso
               git config --system init.defaultObjectFormat sha256
               bash -n scripts/vivo-update
               bash -n build/archiso/build.sh
@@ -34,6 +34,10 @@ jobs:
               shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile
               niri validate --config /workspace/desktop/niri/config.kdl
               bash scripts/test-live-profile
+              bash build/archiso/build.sh --prepare-only
+              test -f build/archiso/.work/profile/profiledef.sh
+              test -f build/archiso/.work/profile/packages.x86_64
+              test -f build/archiso/.work/profile/airootfs/etc/skel/.config/niri/config.kdl
               useradd --create-home builder
               chown -R builder:builder /workspace/packaging/vivo-linux-system
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo > .SRCINFO.generated && diff -u .SRCINFO .SRCINFO.generated && rm .SRCINFO.generated"
