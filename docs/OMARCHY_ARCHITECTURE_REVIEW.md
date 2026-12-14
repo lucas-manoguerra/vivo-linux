@@ -131,10 +131,18 @@ and prepares the archiso profile. It does not yet build or boot a complete ISO.
 
 ## Proposed next steps
 
-1. Finish a real old-package to new-package pacman upgrade test in CI.
-2. Document the repo-to-installed-path ownership map for Vivo Linux.
-3. Define the signed package repository and key lifecycle before publishing
+Completed:
+
+1. The CI now builds two package releases and verifies an isolated pacman
+   upgrade from the older package to the newer one, including preservation of
+   user and system custom Niri configuration.
+2. [The Vivo Linux file-layout map](FILE_LAYOUT.md) documents current package
+   ownership, Live image paths, provisioning, and repository-only sources.
+
+Remaining priorities:
+
+1. Define the signed package repository and key lifecycle before publishing
    installable update channels.
-4. Validate GPUi Shell's redistribution rights before packaging it.
-5. Build and boot a complete Live ISO in a VM before any physical-device test.
+2. Validate GPUi Shell's redistribution rights before packaging it.
+3. Build and boot a complete Live ISO in a VM before any physical-device test.
 
