@@ -36,6 +36,11 @@ Arch references:
 - [pacman.conf(5): signature policy](https://man.archlinux.org/man/pacman.conf.5.en)
 - [repo-add(8): database signing and package signatures](https://man.archlinux.org/man/repo-add.8)
 
+El diseño de bootstrap, keyring package, autenticación de ISO y rotación de
+claves está especificado en [TRUST_BOOTSTRAP.md](TRUST_BOOTSTRAP.md). No se
+creará el paquete keyring ni se habilitará el repositorio hasta aprobar la
+identidad de producción y su huella completa.
+
 ## Build a local signed repository
 
 On an Arch Linux build host, install `pacman` (for `repo-add`) and
