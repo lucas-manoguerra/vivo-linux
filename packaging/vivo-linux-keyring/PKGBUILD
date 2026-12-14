@@ -1,0 +1,34 @@
+# Maintainer: Vivo Linux contributors
+pkgname=vivo-linux-keyring
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Public signing keys for the Vivo Linux pacman repository'
+arch=('any')
+url='https://github.com/lucas-manoguerra/vivo-linux'
+license=('MIT')
+makedepends=('git' 'gnupg')
+
+# The keyring payload is supplied out-of-tree at build time. This repository
+# intentionally contains no production key material or placeholder keys.
+_source_commit=1e7460555e5a16b48af2fc5c2a73f06f2324273eee29addeda868b7080075828
+source=("vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=${_source_commit}")
+sha256sums=('SKIP')
+
+package() {
+  : "${VIVO_KEYRING_SOURCE_DIR:?Set VIVO_KEYRING_SOURCE_DIR to reviewed public keyring material}"
+  : "${VIVO_KEYRING_FINGERPRINT:?Set VIVO_KEYRING_FINGERPRINT to the approved full fingerprint}"
+
+  local keyring_dir
+  keyring_dir=$(realpath "${VIVO_KEYRING_SOURCE_DIR}")
+  bash "${srcdir}/vivo-linux/scripts/validate-vivo-keyring" \
+    "${keyring_dir}" "${VIVO_KEYRING_FINGERPRINT}"
+
+  install -Dm644 "${keyring_dir}/vivo.gpg" \
+    "${pkgdir}/usr/share/pacman/keyrings/vivo.gpg"
+  install -Dm644 "${keyring_dir}/vivo-trusted" \
+    "${pkgdir}/usr/share/pacman/keyrings/vivo-trusted"
+  install -Dm644 "${keyring_dir}/vivo-revoked" \
+    "${pkgdir}/usr/share/pacman/keyrings/vivo-revoked"
+  install -Dm644 "${srcdir}/vivo-linux/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
