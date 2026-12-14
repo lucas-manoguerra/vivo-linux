@@ -1,46 +1,54 @@
-VIVO-LINUX
-Proyecto en fase de diseño
-Objetivo: construir una distribución Linux personalizada, reproducible y optimizada para nuestro hardware.
+# vivo-linux
 
-1. Qué vamos a construir
-Propongo dividir el proyecto en estos módulos:
-Módulo	Objetivo
-Kernel	Kernel Linux optimizado para nuestro hardware
-CPU	Gestión inteligente de frecuencia y rendimiento
-RAM	Minimizar consumo y optimizar memoria
-Almacenamiento	SSD optimizado, TRIM y configuración de I/O
-GPU	Aceleración gráfica y controladores adecuados
-Energía	Equilibrio entre rendimiento y autonomía
-Inicio	Arranque rápido y mínimos servicios
-Escritorio	Entorno ligero, moderno y configurable
-Seguridad	Sistema actualizado, seguro y mantenible
+**Distribución Linux personalizada basada en Arch Linux para ASUS VivoBook.**  
+**Estado:** diseño y preparación de la primera imagen Live.
 
+El objetivo es construir un sistema reproducible, mantenible y adaptado inicialmente al ASUS VivoBook X512DAP_F512DA. La prioridad es validar compatibilidad y estabilidad antes de realizar optimizaciones.
 
+## Plataforma prevista
 
-⚡➜ ~ fastfetch
-                             ....              lucas@lucas-VivoBook-ASUSLaptop-X512DAP-F512DA
-              .',:clooo:  .:looooo:.           ----------------------------------------------
-           .;looooooooc  .oooooooooo'          OS: Ubuntu 26.04.1 LTS (Resolute Raccoon) x86_64
-        .;looooool:,''.  :ooooooooooc          Host: VivoBook_ASUSLaptop X512DAP_F512DA (1.0)
-       ;looool;.         'oooooooooo,          Kernel: Linux 7.0.0-48-generic
-      ;clool'             .cooooooc.  ,,       Uptime: 2 days, 22 hours, 10 mins
-         ...                ......  .:oo,      Packages: 1945 (dpkg), 31 (snap), 2 (brew), 1 (brew-cask)
-  .;clol:,.                        .loooo'     Shell: zsh 5.9
- :ooooooooo,                        'ooool     Display (BOE0903): 1920x1080 in 15", 60 Hz [Built-in]
-'ooooooooooo.                        loooo.    DE: GNOME 50.1
-'ooooooooool                         coooo.    WM: Mutter (Wayland)
- ,loooooooc.                        .loooo.    WM Theme: Yaru-magenta-dark
-   .,;;;'.                          ;ooooc     Theme: Yaru-magenta-dark [GTK2/3/4]
-       ...                         ,ooool.     Icons: Yaru-magenta-dark [GTK2/3/4]
-    .cooooc.              ..',,'.  .cooo.      Font: Ubuntu Sans (11pt) [GTK2/3/4]
-      ;ooooo:.           ;oooooooc.  :l.       Cursor: Yaru (24px)
-       .coooooc,..      coooooooooo.           Terminal: kitty 0.45.0
-         .:ooooooolc:. .ooooooooooo'           Terminal Font: DejaVuSansMono (12pt)
-           .':loooooo;  ,oooooooooc            CPU: AMD Ryzen 3 3250U (4) @ 2.60 GHz
-               ..';::c'  .;loooo:'             GPU: AMD Radeon Vega 3 Graphics [Integrated]
-                                               Memory: 5.87 GiB / 9.16 GiB (64%)
-                                               Swap: 2.87 GiB / 4.00 GiB (72%)
-                                               Disk (/): 88.63 GiB / 115.78 GiB (77%) - ext4
-                                               Local IP (wlp1s0): 192.168.100.5/24
-                                               Battery (ASUS Battery): 100% [AC Connected]
-                                               Locale: es_ES.UTF-8
+- **Base:** Arch Linux x86_64.
+- **Compositor:** [niri](https://github.com/niri-wm/niri).
+- **Shell de escritorio:** [GPUi Shell](https://github.com/andre-brandao/gpui-shell).
+- **Audio:** PipeWire.
+- **Red:** NetworkManager.
+- **Servicios:** systemd.
+- **Imagen Live:** archiso.
+
+niri y GPUi Shell se integrarán inicialmente con sus configuraciones upstream, sin modificaciones propias. GPUi Shell se considera experimental hasta validar compilación, inicio y estabilidad.
+
+## Hardware objetivo
+
+ASUS VivoBook X512DAP_F512DA:
+- AMD Ryzen 3 3250U.
+- Gráficos integrados AMD Radeon Vega 3.
+- Pantalla BOE0903, 1920×1080 a 60 Hz.
+- 9.16 GiB de memoria reportados por el sistema actual.
+
+El inventario completo y los datos pendientes de confirmar están en [docs/HARDWARE.md](docs/HARDWARE.md).
+
+## Documentación
+
+- [Arquitectura y decisiones técnicas](docs/ARCHITECTURE.md)
+- [Inventario de hardware](docs/HARDWARE.md)
+- [Diseño e integración del escritorio](docs/DESKTOP.md)
+- [Plan de pruebas y criterios de aceptación](docs/TESTING.md)
+- [Estado de la construcción con archiso](build/archiso/README.md)
+
+## Hoja de ruta
+
+1. Documentar arquitectura y hardware.
+2. Preparar un perfil reproducible de archiso y seleccionar paquetes.
+3. Compilar e integrar niri y GPUi Shell.
+4. Construir una ISO y probarla en una máquina virtual.
+5. Probar la sesión Live en el VivoBook y validar el hardware.
+6. Medir rendimiento, consumo y estabilidad; corregir problemas.
+7. Evaluar una eventual instalación solo con autorización expresa.
+
+## Seguridad durante el desarrollo
+
+**No se instalará ni formateará el equipo durante esta etapa.** No se modificarán particiones ni el SSD interno. Las primeras pruebas se realizarán en máquinas virtuales y, posteriormente, desde una sesión Live no persistente iniciada desde USB.
+
+## Estado actual
+
+El repositorio contiene la documentación inicial. Todavía no existe una ISO funcional ni un perfil archiso validado. No considerar el proyecto listo para uso diario hasta superar las etapas de prueba.
