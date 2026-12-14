@@ -8,9 +8,24 @@ for command in gpg pacman-key; do
   }
 done
 
+if (( EUID != 0 )); then
+  printf 'This isolated pacman-key integration test must run as root.\n' >&2
+  exit 1
+fi
+
 TEMP=$(mktemp -d "${TMPDIR:-/tmp}/vivo-keyring-test.XXXXXX")
-cleanup() { rm -rf -- "$TEMP"; }
+SYSTEM_KEYRING_DIR='/usr/share/pacman/keyrings'
+FIXTURE_DIR="$SYSTEM_KEYRING_DIR/vivo"
+cleanup() {
+  rm -rf -- "$FIXTURE_DIR"
+  rm -rf -- "$TEMP"
+}
 trap cleanup EXIT
+
+if [[ -e "$FIXTURE_DIR" ]]; then
+  printf 'Refusing to overwrite existing keyring fixture: %s\n' "$FIXTURE_DIR" >&2
+  exit 1
+fi
 
 export GNUPGHOME="$TEMP/source-gnupg"
 mkdir -m 0700 "$GNUPGHOME"
@@ -29,22 +44,23 @@ REVOKED_FPR=$(gpg --batch --with-colons --list-secret-keys "$REVOKED_UID" |
 test -n "$REVOKED_FPR"
 test "$TRUSTED_FPR" != "$REVOKED_FPR"
 
-# The public certificate remains intact; pacman-key applies the
-# distribution-side revocation directive from vivo-revoked during population.
-mkdir -p "$TEMP/keyrings"
-gpg --batch --export "$TRUSTED_FPR" "$REVOKED_FPR" > "$TEMP/keyrings/vivo.gpg"
-test -s "$TEMP/keyrings/vivo.gpg"
-printf '%s:6:\n' "$TRUSTED_FPR" > "$TEMP/keyrings/vivo-trusted"
-printf '%s\n' "$REVOKED_FPR" > "$TEMP/keyrings/vivo-revoked"
+# Arch pacman-key --populate reads named keyrings from
+# /usr/share/pacman/keyrings/<name>.*, so install an ephemeral fixture there.
+mkdir -p "$FIXTURE_DIR"
+gpg --batch --export "$TRUSTED_FPR" "$REVOKED_FPR" > "$FIXTURE_DIR/vivo.gpg"
+test -s "$FIXTURE_DIR/vivo.gpg"
+printf '%s:6:\n' "$TRUSTED_FPR" > "$FIXTURE_DIR/vivo-trusted"
+printf '%s\n' "$REVOKED_FPR" > "$FIXTURE_DIR/vivo-revoked"
 
 PACMAN_GNUPG="$TEMP/pacman-gnupg"
 pacman-key --gpgdir "$PACMAN_GNUPG" --init
-pacman-key --gpgdir "$PACMAN_GNUPG" --populate-from "$TEMP/keyrings" vivo
+pacman-key --gpgdir "$PACMAN_GNUPG" --populate vivo
 
 # The trusted fingerprint must be imported and locally signed by pacman's
 # temporary master key.
 pacman-key --gpgdir "$PACMAN_GNUPG" --list-sigs "$TRUSTED_FPR" > "$TEMP/trusted-list"
 grep -Fq "$TRUSTED_FPR" "$TEMP/trusted-list"
+
 # A revoked entry must be disabled in the populated pacman keyring.
 if ! gpg --homedir "$PACMAN_GNUPG" --batch --with-colons --list-keys "$REVOKED_FPR" |
   awk -F: '$1 == "pub" && $12 ~ /D/ { found=1 } END { exit !found }'; then
@@ -53,7 +69,7 @@ if ! gpg --homedir "$PACMAN_GNUPG" --batch --with-colons --list-keys "$REVOKED_F
 fi
 
 # Validate the ownertrust syntax expected by pacman-key.
-grep -Eq "^[A-F0-9]{40}:6:$" "$TEMP/keyrings/vivo-trusted"
-grep -Fxq "$REVOKED_FPR" "$TEMP/keyrings/vivo-revoked"
+grep -Eq "^[A-F0-9]{40}:6:$" "$FIXTURE_DIR/vivo-trusted"
+grep -Fxq "$REVOKED_FPR" "$FIXTURE_DIR/vivo-revoked"
 
 printf 'Vivo pacman keyring population, trust and revocation tests passed.\n'
