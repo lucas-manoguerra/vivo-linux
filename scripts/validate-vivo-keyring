@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  printf 'Usage: %s KEYRING_DIR APPROVED_FINGERPRINT\\n' "${0##*/}" >&2
+  exit 2
+}
+
+(( $# == 2 )) || usage
+KEYRING_DIR=$1
+APPROVED_FINGERPRINT=${2^^}
+
+for command in gpg awk; do
+  command -v "$command" >/dev/null 2>&1 || {
+    printf 'Missing command: %s\\n' "$command" >&2
+    exit 1
+  }
+done
+
+[[ -d "$KEYRING_DIR" ]] || {
+  printf 'Keyring directory does not exist: %s\\n' "$KEYRING_DIR" >&2
+  exit 1
+}
+[[ "$APPROVED_FINGERPRINT" =~ ^[A-F0-9]{40}$ ]] || {
+  printf 'Approved fingerprint must be a full 40-character fingerprint.\\n' >&2
+  exit 1
+}
+
+for file in vivo.gpg vivo-trusted vivo-revoked; do
+  [[ -s "$KEYRING_DIR/$file" ]] || {
+    printf 'Missing or empty keyring file: %s\\n' "$KEYRING_DIR/$file" >&2
+    exit 1
+  }
+done
+
+TEMP=$(mktemp -d "${TMPDIR:-/tmp}/vivo-keyring-validate.XXXXXX")
+trap 'rm -rf -- "$TEMP"' EXIT
+chmod 700 "$TEMP"
+gpg --homedir "$TEMP" --batch --import "$KEYRING_DIR/vivo.gpg" >/dev/null 2>&1
+
+has_key() {
+  gpg --homedir "$TEMP" --batch --with-colons --list-keys "$1" 2>/dev/null |
+    awk -F: -v wanted="$1" '$1 == "fpr" && $10 == wanted { found=1 } END { exit !found }'
+}
+
+has_key "$APPROVED_FINGERPRINT" || {
+  printf 'Approved fingerprint is absent from vivo.gpg.\\n' >&2
+  exit 1
+}
+grep -Fxq "$APPROVED_FINGERPRINT:6:" "$KEYRING_DIR/vivo-trusted" || {
+  printf 'Approved fingerprint lacks an ownertrust level 6 entry.\\n' >&2
+  exit 1
+}
+
+while IFS= read -r fingerprint; do
+  [[ -n "$fingerprint" ]] || continue
+  [[ "$fingerprint" =~ ^[A-F0-9]{40}$ ]] || {
+    printf 'Invalid revoked fingerprint: %s\\n' "$fingerprint" >&2
+    exit 1
+  }
+  has_key "$fingerprint" || {
+    printf 'Revoked fingerprint is absent from vivo.gpg: %s\\n' "$fingerprint" >&2
+    exit 1
+  }
+  [[ "$fingerprint" != "$APPROVED_FINGERPRINT" ]] || {
+    printf 'The approved signing fingerprint cannot also be revoked.\\n' >&2
+    exit 1
+  }
+done < "$KEYRING_DIR/vivo-revoked"
+
+printf 'Vivo keyring material is structurally valid for fingerprint %s.\\n' "$APPROVED_FINGERPRINT"
