@@ -4,7 +4,7 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 OVERLAY="$REPO_ROOT/build/archiso/overlay"
-ROOT="$(mktemp -d /root/vivo-live-profile.XXXXXX)"
+ROOT="$(mktemp -d /tmp/vivo-live-profile.XXXXXX)"
 trap 'rm -rf -- "$ROOT"' EXIT
 
 # systemd-tmpfiles rejects unsafe ownership transitions in the temporary root.
@@ -28,6 +28,8 @@ install -m 0644 "$REPO_ROOT/desktop/gpui-shell/config.toml" \
 # ownership transition while resolving paths below --root.
 chown -R 0:0 "$ROOT"
 systemd-sysusers --root="$ROOT"
+printf 'Temporary-root ownership before tmpfiles:\n'
+stat -c '%u:%g %a %n' / /tmp "$ROOT" "$ROOT/home"
 systemd-tmpfiles --root="$ROOT" --create --prefix=/home/vivo
 
 grep -q '^vivo:x:1000:' "$ROOT/etc/passwd"
