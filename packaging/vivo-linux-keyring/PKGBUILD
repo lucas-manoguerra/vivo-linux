@@ -10,7 +10,7 @@ makedepends=('git' 'gnupg')
 
 # The keyring payload is supplied out-of-tree at build time. This repository
 # intentionally contains no production key material or placeholder keys.
-_source_commit=1e7460555e5a16b48af2fc5c2a73f06f2324273eee29addeda868b7080075828
+_source_commit=f4de21d49477b858b3a3af93d4b1869b05cdbd9c5a82d733966b293d886460a0
 source=("vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=${_source_commit}")
 sha256sums=('SKIP')
 
