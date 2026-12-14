@@ -123,8 +123,9 @@ have passed.
 
 ## Manual Arch build check
 
-The repository includes a manually triggered workflow at
-`.github/workflows/gpui-shell-build-check.yml`. It clones the immutable
+The repository includes a dedicated workflow at
+`.github/workflows/gpui-shell-build-check.yml`. It can be run manually and
+runs automatically when that workflow definition changes on `main`. It clones the immutable
 `v0.1.3` tag, verifies the expected commit, installs the candidate native Arch
 build dependencies, installs Rust `1.100.1`, explicitly overrides the upstream
 `rust-toolchain.toml` pin (`1.95.0`) with `cargo +1.100.1`, and runs
@@ -133,8 +134,9 @@ It deliberately does not upload or publish the resulting binary.
 
 This check is a build investigation only. A successful compile would not
 resolve the upstream licensing question, prove the runtime dependency closure,
-or replace the required Niri/Wayland integration tests. The workflow is
-`workflow_dispatch` only and does not slow down the normal Vivo Linux CI.
+or replace the required Niri/Wayland integration tests. The workflow is separate from the normal Vivo Linux CI and does not run on
+every documentation or desktop change; its automatic trigger is limited to
+changes in its own workflow definition.
 
 
 ### Vivo Linux Rust toolchain policy
