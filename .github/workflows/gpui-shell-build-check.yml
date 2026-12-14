@@ -1,0 +1,43 @@
+name: GPUi Shell build investigation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arch-source-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Git for SHA-256 repositories
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out Vivo Linux
+        uses: actions/checkout@v4
+
+      - name: Build pinned GPUi Shell source in clean Arch Linux
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            archlinux:latest \
+            bash -euxo pipefail -c '
+              pacman -Syu --noconfirm
+              pacman -S --noconfirm --needed base-devel git rustup clang pkgconf openssl fontconfig libxkbcommon libx11 libxcb wayland vulkan-icd-loader freetype2 libpulse pipewire systemd-libs
+              rustup toolchain install 1.95.0 --profile minimal
+              rustup default 1.95.0
+              git clone --branch v0.1.3 --depth 1 https://github.com/andre-brandao/gpui-shell.git /tmp/gpui-shell
+              cd /tmp/gpui-shell
+              test "$(git rev-parse HEAD)" = "ca401c191a5eb05d8078ab758a785a97ba3598a9"
+              test "$(rustc --version | awk "{print \$2}")" = "1.95.0"
+              cargo build --release --locked -p gpuishell
+              test -x target/release/gpuishell
+              file target/release/gpuishell
+              readelf -d target/release/gpuishell
+            '
+
+      - name: Record scope
+        run: |
+          echo "Build-only investigation. No binary is uploaded or distributed."
+          echo "This workflow does not resolve upstream licensing or runtime validation."
