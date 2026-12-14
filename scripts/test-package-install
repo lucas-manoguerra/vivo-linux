@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-  printf 'Usage: %s older-package.pkg.tar.zst newer-package.pkg.tar.zst\n' "$0" >&2
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  printf 'Usage: %s package.pkg.tar.zst [newer-package.pkg.tar.zst]\n' "$0" >&2
   exit 2
 fi
 
 OLDER_PACKAGE=$(realpath "$1")
-NEWER_PACKAGE=$(realpath "$2")
+NEWER_PACKAGE=$(realpath "${2:-$1}")
 for package in "$OLDER_PACKAGE" "$NEWER_PACKAGE"; do
   if [[ ! -f "$package" ]]; then
     printf 'Package not found: %s\n' "$package" >&2
@@ -33,8 +33,6 @@ Architecture = auto
 SigLevel = Optional
 EOF
 
-# Seed custom files before installation to prove the package does not own or
-# overwrite user/system configuration paths.
 printf 'user-custom-config\n' > "$ROOT/home/testuser/.config/niri/config.kdl"
 printf 'system-custom-config\n' > "$ROOT/etc/niri/config.kdl"
 
@@ -59,10 +57,12 @@ install_package "$NEWER_PACKAGE"
 NEW_VERSION=$(pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
   --config "$ROOT/etc/pacman.conf" -Q vivo-linux-system | awk '{print $2}')
 
-test "$OLD_VERSION" != "$NEW_VERSION"
-test "$NEW_VERSION" = "$(pacman -Qp "$NEWER_PACKAGE" | awk '{print $2}')"
+if [[ "$OLDER_PACKAGE" != "$NEWER_PACKAGE" ]]; then
+  test "$OLD_VERSION" != "$NEW_VERSION"
+  test "$NEW_VERSION" = "$(pacman -Qp "$NEWER_PACKAGE" | awk '{print $2}')"
+fi
 grep -qx 'user-custom-config' "$ROOT/home/testuser/.config/niri/config.kdl"
 grep -qx 'system-custom-config' "$ROOT/etc/niri/config.kdl"
 
-printf 'Isolated pacman upgrade passed: %s -> %s; custom configs remained intact.\n' \
+printf 'Isolated pacman install/reinstall passed: %s -> %s; custom configs remained intact.\n' \
   "$OLD_VERSION" "$NEW_VERSION"
