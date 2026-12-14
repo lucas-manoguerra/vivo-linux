@@ -32,7 +32,9 @@ jobs:
               bash -n build/archiso/build.sh
               bash -n scripts/test-live-profile
               bash -n scripts/test-package
-              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile scripts/test-package
+              bash -n scripts/test-vivo-update
+              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile scripts/test-package scripts/test-vivo-update
+              bash scripts/test-vivo-update
               niri validate --config /workspace/desktop/niri/config.kdl
               bash scripts/test-live-profile
               bash build/archiso/build.sh --prepare-only
