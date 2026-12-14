@@ -44,12 +44,23 @@ jobs:
               test -f build/archiso/.work/profile/airootfs/etc/skel/.config/niri/config.kdl
               useradd --create-home builder
               chown -R builder:builder /workspace/packaging/vivo-linux-system
+              CURRENT_PKGREL=$(sed -n "s/^pkgrel=//p" packaging/vivo-linux-system/PKGBUILD)
+              test -n "$CURRENT_PKGREL"
+              test "$CURRENT_PKGREL" -gt 1
+              OLD_PKGREL=$((CURRENT_PKGREL - 1))
+              mkdir -p /tmp/vivo-old-package
+              cp -a packaging/vivo-linux-system/. /tmp/vivo-old-package/
+              sed -i "s/^pkgrel=.*/pkgrel=$OLD_PKGREL/" /tmp/vivo-old-package/PKGBUILD
+              chown -R builder:builder /tmp/vivo-old-package
+              su builder -c "cd /tmp/vivo-old-package && makepkg --nodeps --noconfirm"
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo > .SRCINFO.generated && diff -u .SRCINFO .SRCINFO.generated && rm .SRCINFO.generated"
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --nodeps --noconfirm"
-              PACKAGE=$(find packaging/vivo-linux-system -maxdepth 1 -name 'vivo-linux-system-*.pkg.tar.zst' -print -quit)
-              test -n "$PACKAGE"
-              bash scripts/test-package "$PACKAGE"
-              bash scripts/test-package-install "$PACKAGE"
+              OLDER_PACKAGE=$(find /tmp/vivo-old-package -maxdepth 1 -name "vivo-linux-system-*.pkg.tar.zst" -print -quit)
+              NEWER_PACKAGE=$(find packaging/vivo-linux-system -maxdepth 1 -name "vivo-linux-system-*.pkg.tar.zst" -print -quit)
+              test -n "$OLDER_PACKAGE"
+              test -n "$NEWER_PACKAGE"
+              bash scripts/test-package "$NEWER_PACKAGE"
+              bash scripts/test-package-install "$OLDER_PACKAGE" "$NEWER_PACKAGE"
             '
 
       - name: Upload built Arch package
