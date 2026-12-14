@@ -13,6 +13,10 @@ El PKGBUILD clona un commit Git inmutable del repositorio, instala el comando `v
 
 El paquete es un primer artefacto de desarrollo. Todavía no está publicado en un repositorio pacman firmado y no se instala automáticamente desde la ISO. Para preparar una nueva versión hay que revisar el código, actualizar el commit fijado en el PKGBUILD, incrementar `pkgrel` (o `pkgver` si corresponde), construir y probar el paquete en una VM.
 
+## Validación automatizada
+
+El workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) ejecuta `bash -n` y ShellCheck sobre los scripts del proyecto y construye este paquete con `makepkg` dentro de un contenedor Arch Linux. La compilación de CI es una comprobación de empaquetado, no sustituye las pruebas de instalación, actualización y ejecución en una máquina virtual.
+
 ## Integración futura
 
 Antes de incluirlo en una instalación normal se debe:
