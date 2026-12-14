@@ -119,3 +119,18 @@ GPUi Shell is the intended desktop shell, but no Vivo Linux package is declared
 ready yet. Keep it out of the ISO package list until licensing, dependency
 closure, build reproducibility, release source integrity, and runtime tests
 have passed.
+
+
+## Manual Arch build check
+
+The repository includes a manually triggered workflow at
+`.github/workflows/gpui-shell-build-check.yml`. It clones the immutable
+`v0.1.3` tag, verifies the expected commit, installs the candidate native Arch
+build dependencies, selects Rust `1.95.0`, and runs
+`cargo build --release --locked -p gpuishell` inside a clean Arch container.
+It deliberately does not upload or publish the resulting binary.
+
+This check is a build investigation only. A successful compile would not
+resolve the upstream licensing question, prove the runtime dependency closure,
+or replace the required Niri/Wayland integration tests. The workflow is
+`workflow_dispatch` only and does not slow down the normal Vivo Linux CI.
