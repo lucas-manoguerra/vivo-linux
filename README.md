@@ -1,7 +1,7 @@
 # vivo-linux
 
 **Distribución Linux personalizada basada en Arch Linux para ASUS VivoBook.**  
-**Estado:** desarrollo temprano; perfil archiso y sistema de actualización todavía no validados en una ISO o instalación real.
+**Estado:** desarrollo temprano; el paquete base ya se construye y prueba en CI, pero todavía no existe una ISO validada ni un sistema listo para uso diario.
 
 El objetivo es construir un sistema reproducible, mantenible y actualizable durante toda su vida útil. La ISO es solo el medio inicial: las actualizaciones posteriores se distribuirán con pacman.
 
@@ -45,9 +45,9 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 1. Documentar arquitectura y hardware. (completado)
 2. Seleccionar paquetes y preparar configuraciones iniciales. (en curso)
-3. Preparar perfil archiso y sesión Live. (pendiente validar en ISO)
-4. Empaquetar GPUi Shell de forma reproducible.
-5. Completar y validar el paquete `vivo-linux-system` mediante CI; después, repositorio firmado y CI de publicación.
+3. Preparar perfil archiso y sesión Live. (perfil preparado; falta ISO)
+4. Empaquetar GPUi Shell de forma reproducible y confirmar su licencia.
+5. Completar el paquete `vivo-linux-system`; después, publicar un repositorio firmado y CI de distribución.
 6. Construir una ISO y probarla en una máquina virtual.
 7. Validar instalación, actualización y recuperación en VM.
 8. Probar la sesión Live en el VivoBook y validar el hardware.
@@ -59,4 +59,8 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El repositorio contiene un script de preparación de archiso, un overlay inicial para una cuenta Live y el comando `vivo-update`, que ejecuta una actualización completa de pacman en instalaciones persistentes. Se añadió un workflow de CI para revisar sintaxis Bash, ejecutar ShellCheck y construir el PKGBUILD en un contenedor Arch; su primera ejecución todavía debe confirmarse. El repositorio binario propio, los paquetes Vivo firmados y el proceso CI de publicación todavía no están implementados. GPUi Shell también sigue pendiente de empaquetado reproducible. No existe aún una ISO funcional ni un sistema validado para uso diario.
+El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. La CI también instala y reinstala el paquete con pacman dentro de un root temporal aislado y comprueba que los archivos personalizados externos al paquete permanecen intactos.
+
+Todavía no se construye una ISO en CI. GPUi Shell permanece fuera de la imagen hasta resolver su licencia upstream, el empaquetado reproducible y las pruebas de ejecución. Tampoco existe aún un repositorio binario Vivo firmado: `vivo-update` actualiza los repositorios pacman que estén configurados, pero no descarga commits de GitHub como actualizaciones del sistema.
+
+No se ha formateado, particionado ni modificado el SSD interno. Las pruebas físicas se limitarán primero a una sesión Live no persistente.
