@@ -36,7 +36,8 @@ jobs:
               bash -n scripts/test-vivo-update
               bash -n scripts/build-pacman-repo
               bash -n scripts/test-pacman-repo
-              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile scripts/test-package scripts/test-package-install scripts/test-vivo-update scripts/build-pacman-repo scripts/test-pacman-repo
+              bash -n scripts/test-vivo-keyring
+              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile scripts/test-package scripts/test-package-install scripts/test-vivo-update scripts/build-pacman-repo scripts/test-pacman-repo scripts/test-vivo-keyring
               bash scripts/test-vivo-update
               niri validate --config /workspace/desktop/niri/config.kdl
               bash scripts/test-live-profile
@@ -64,6 +65,7 @@ jobs:
               bash scripts/test-package "$NEWER_PACKAGE"
               bash scripts/test-package-install "$OLDER_PACKAGE" "$NEWER_PACKAGE"
               bash scripts/test-pacman-repo "$NEWER_PACKAGE"
+              bash scripts/test-vivo-keyring
             '
 
       - name: Upload built Arch package
