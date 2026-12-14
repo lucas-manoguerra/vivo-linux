@@ -1,7 +1,7 @@
 pkgbase = vivo-linux-system
 	pkgdesc = Base configuration and maintenance command for Vivo Linux
 	pkgver = 0.1.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/lucas-manoguerra/vivo-linux
 	arch = any
 	license = MIT
