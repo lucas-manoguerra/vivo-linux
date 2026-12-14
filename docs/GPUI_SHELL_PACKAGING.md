@@ -12,7 +12,7 @@ It is an engineering assessment, not a claim that the package is ready to ship.
 - Binary name: `gpuishell`
 - Application version: `0.1.3`
 - Rust edition: `2024`
-- Rust toolchain file: `rust-toolchain.toml`, pinned to `1.95.0`
+- Rust toolchain file: `rust-toolchain.toml`, upstream-pinned to `1.95.0`
 - Cargo lockfile: present; the Zed/GPUI dependencies resolve to
   `347f171a3fd00a3b672382d78348b37bd969d17c`.
 
@@ -45,7 +45,7 @@ Initial Arch package-name mapping for investigation (not yet a validated PKGBUIL
 | Clang/libclang | `clang` (verify libclang path) | build |
 | Matugen | `matugen` (availability/source to verify) | runtime + build |
 | wl-clipboard | `wl-clipboard` | runtime |
-| Rust 1.95.0 | `rustup` toolchain or pinned toolchain package | build |
+| Rust 1.100.1 (Vivo Linux build target) | `rustup` toolchain | build |
 
 This list is a starting point only. Package availability, exact sonames,
 pkg-config modules, and whether each dependency is needed at runtime must be
@@ -71,7 +71,7 @@ silently omit it if a clean build demonstrates the same failure. Any patch must
 be documented, minimal, and tied to the pinned upstream revision.
 
 A future package validation sequence should use a clean Arch container:
-1. Install only declared build dependencies and the exact Rust toolchain.
+1. Install only declared build dependencies and Rust `1.100.1`.
 2. Fetch the immutable upstream commit and verify its source checksum.
 3. Run `cargo build --release --locked -p gpuishell` (confirm the package
    selection against the workspace before finalizing the command).
@@ -107,7 +107,7 @@ managed default configuration separately from the upstream application binary.
 3. Obtain an explicit license statement from the upstream maintainer before
    redistributing the application or bundled assets. Do not assume Vivo Linux's
    MIT license applies to upstream code.
-4. Build on Arch Linux with the pinned Rust toolchain and `--locked`.
+4. Build on Arch Linux with Rust `1.100.1` and `--locked`.
 5. Inspect the resulting binary's shared-library requirements and runtime
    behavior under Niri on Wayland.
 6. Test launcher, bar, audio, brightness, network, notification, and power
@@ -126,11 +126,23 @@ have passed.
 The repository includes a manually triggered workflow at
 `.github/workflows/gpui-shell-build-check.yml`. It clones the immutable
 `v0.1.3` tag, verifies the expected commit, installs the candidate native Arch
-build dependencies, selects Rust `1.95.0`, and runs
-`cargo build --release --locked -p gpuishell` inside a clean Arch container.
+build dependencies, installs Rust `1.100.1`, explicitly overrides the upstream
+`rust-toolchain.toml` pin (`1.95.0`) with `cargo +1.100.1`, and runs
+`cargo +1.100.1 build --release --locked -p gpuishell` inside a clean Arch container.
 It deliberately does not upload or publish the resulting binary.
 
 This check is a build investigation only. A successful compile would not
 resolve the upstream licensing question, prove the runtime dependency closure,
 or replace the required Niri/Wayland integration tests. The workflow is
 `workflow_dispatch` only and does not slow down the normal Vivo Linux CI.
+
+
+### Vivo Linux Rust toolchain policy
+
+Vivo Linux's selected build toolchain is Rust `1.100.1`. GPUi Shell
+`v0.1.3` itself declares Rust `1.95.0` in its upstream
+`rust-toolchain.toml`; the manual Arch workflow deliberately overrides that
+file by invoking both `rustc +1.100.1` and `cargo +1.100.1`. The upstream
+source and lockfile remain unchanged. Compilation must confirm that this newer
+toolchain is compatible before the version is adopted for a distributable
+package.
