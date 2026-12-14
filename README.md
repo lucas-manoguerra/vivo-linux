@@ -46,7 +46,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 2. Seleccionar paquetes y preparar configuraciones iniciales. (en curso)
 3. Preparar perfil archiso y sesión Live. (pendiente validar en ISO)
 4. Empaquetar GPUi Shell de forma reproducible.
-5. Completar y validar el paquete `vivo-linux-system`; después, repositorio firmado y CI de publicación.
+5. Completar y validar el paquete `vivo-linux-system` mediante CI; después, repositorio firmado y CI de publicación.
 6. Construir una ISO y probarla en una máquina virtual.
 7. Validar instalación, actualización y recuperación en VM.
 8. Probar la sesión Live en el VivoBook y validar el hardware.
@@ -58,4 +58,4 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El repositorio contiene un script de preparación de archiso, un overlay inicial para una cuenta Live y el comando `vivo-update`, que ejecuta una actualización completa de pacman en instalaciones persistentes. El repositorio binario propio, los paquetes Vivo firmados y el proceso CI de publicación todavía no están implementados. GPUi Shell también sigue pendiente de empaquetado reproducible. No existe aún una ISO funcional ni un sistema validado para uso diario.
+El repositorio contiene un script de preparación de archiso, un overlay inicial para una cuenta Live y el comando `vivo-update`, que ejecuta una actualización completa de pacman en instalaciones persistentes. Se añadió un workflow de CI para revisar sintaxis Bash, ejecutar ShellCheck y construir el PKGBUILD en un contenedor Arch; su primera ejecución todavía debe confirmarse. El repositorio binario propio, los paquetes Vivo firmados y el proceso CI de publicación todavía no están implementados. GPUi Shell también sigue pendiente de empaquetado reproducible. No existe aún una ISO funcional ni un sistema validado para uso diario.
