@@ -40,6 +40,11 @@ rm -rf -- "$PROFILE_DIR"
 mkdir -p -- "$PROFILE_DIR"
 cp -a -- "$RELENG_DIR/." "$PROFILE_DIR/"
 
+# Apply project-owned Live-session configuration over the upstream template.
+if [[ -d "$SCRIPT_DIR/overlay" ]]; then
+  cp -a -- "$SCRIPT_DIR/overlay/." "$PROFILE_DIR/airootfs/"
+fi
+
 install -m 0644 "$SCRIPT_DIR/packages.x86_64" "$PROFILE_DIR/packages.x86_64"
 install -D -m 0644 "$REPO_ROOT/desktop/niri/config.kdl" \
   "$PROFILE_DIR/airootfs/etc/skel/.config/niri/config.kdl"
