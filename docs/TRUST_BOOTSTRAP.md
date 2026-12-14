@@ -36,4 +36,4 @@ El hostname es un marcador no funcional. No activar el fragmento mientras siga s
 - [ ] Endpoint HTTPS y publicación atómica verificados.
 ## Lo que ya prueba CI
 CI genera claves Ed25519 descartables y prueba pacman-key --populate vivo en un GPGDir temporal, incluida confianza y deshabilitación de una clave revocada. También ejecuta scripts/validate-vivo-keyring. El constructor de repositorio se prueba con cliente pacman aislado y política Required TrustedOnly, incluyendo rechazo de paquetes y bases de datos sin firma. Esto valida mecanismos, no identidad ni custodia de claves de producción.
-La receta vivo-linux-keyring es scaffolding protegido; todavía debe integrarse una prueba de construcción en CI. No se publica ni se incluye en la ISO.
+La receta vivo-linux-keyring es scaffolding protegido y CI ya construye el paquete con claves efímeras, verifica su payload y prueba instalación, actualización y eliminación en un root pacman aislado. La política de firmas relajada se limita a esos paquetes fixture locales; el repositorio de producción deberá exigir Required TrustedOnly. No se publica ni se incluye en la ISO.
