@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Full system upgrades must refresh package databases and upgrade packages
+# in one pacman transaction. Never use pacman -Sy on its own.
+if [[ -d /run/archiso ]]; then
+  echo "vivo-update: this appears to be a Live environment." >&2
+  echo "Use a persistent installation to perform system updates." >&2
+  exit 1
+fi
+
+if ! command -v pacman >/dev/null 2>&1; then
+  echo "vivo-update: pacman was not found; this system may not be Vivo Linux/Arch." >&2
+  exit 1
+fi
+
+if [[ ${EUID} -eq 0 ]]; then
+  exec pacman -Syu
+fi
+
+if ! command -v sudo >/dev/null 2>&1; then
+  echo "vivo-update: sudo is required to update the system." >&2
+  exit 1
+fi
+
+exec sudo pacman -Syu
