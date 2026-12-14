@@ -148,3 +148,33 @@ file by invoking both `rustc +1.100.1` and `cargo +1.100.1`. The upstream
 source and lockfile remain unchanged. Compilation must confirm that this newer
 toolchain is compatible before the version is adopted for a distributable
 package.
+
+
+## Successful clean Arch build — 2026-12-14
+
+The dedicated GitHub Actions build investigation completed successfully:
+https://github.com/lucas-manoguerra/vivo-linux/actions/runs/49404790657
+
+- Run: `1`, conclusion: success.
+- Verified source: `ca401c191a5eb05d8078ab758a785a97ba3598a9` (`v0.1.3`).
+- Installed and explicitly selected Rust `1.100.1`.
+- Command: `cargo +1.100.1 build --release --locked -p gpuishell`.
+- Cargo completed the optimized release build in approximately 7 minutes.
+- `file` identified `target/release/gpuishell` as a dynamically linked x86-64 ELF PIE executable.
+- No binary was uploaded, packaged, installed, or executed.
+
+The inspected ELF `DT_NEEDED` entries are `libudev.so.1`,
+`libpipewire-0.3.so.0`, `libpulse.so.0`, `libxkbcommon.so.0`,
+`libgcc_s.so.1`, `libm.so.6`, and `libc.so.6`. This is only the direct
+ELF dependency list; it does not establish the full runtime closure, wrapper
+commands, dynamically loaded plugins, graphics stack, or desktop services.
+
+This confirms that the pinned upstream source compiles on Arch with Rust
+1.100.1 and the tested native package set. It does not prove that Rust 1.100.1
+is required upstream, that the application runs under Niri, or that its source
+and bundled assets may be redistributed.
+
+The Nix-specific bindgen workaround was not needed in this successful clean
+Arch build. Keep the licensing, package construction, runtime dependency, and
+Niri/Wayland integration blockers below in force. GPUi Shell remains excluded
+from the ISO package list until those gates are passed.
