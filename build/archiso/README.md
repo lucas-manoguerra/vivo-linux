@@ -32,6 +32,16 @@ sudo bash build/archiso/build.sh --build
 
 La salida quedará en `build/archiso/out` y el área de trabajo en `build/archiso/.work`. Ambos directorios están excluidos de Git.
 
+## Prueba aislada de la sesión Live
+
+Desde la raíz del repositorio, en Arch Linux:
+
+```sh
+bash scripts/test-live-profile
+```
+
+La prueba crea un árbol temporal, ejecuta `systemd-sysusers` y `systemd-tmpfiles` contra ese árbol y comprueba UID, bloqueo de root, archivos de configuración y propietarios. No modifica usuarios ni archivos del host. CI ejecuta esta misma prueba en cada cambio.
+
 ## Límites de seguridad
 
 - El script solo elimina y recrea `build/archiso/.work/profile`; no modifica archivos fuera de `build/archiso/.work` ni `build/archiso/out`.
