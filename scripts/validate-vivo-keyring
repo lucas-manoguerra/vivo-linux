@@ -26,12 +26,16 @@ done
   exit 1
 }
 
-for file in vivo.gpg vivo-trusted vivo-revoked; do
+for file in vivo.gpg vivo-trusted; do
   [[ -s "$KEYRING_DIR/$file" ]] || {
     printf 'Missing or empty keyring file: %s\n' "$KEYRING_DIR/$file" >&2
     exit 1
   }
 done
+[[ -f "$KEYRING_DIR/vivo-revoked" ]] || {
+  printf 'Missing keyring file: vivo-revoked\n' >&2
+  exit 1
+}
 
 TEMP=$(mktemp -d "${TMPDIR:-/tmp}/vivo-keyring-validate.XXXXXX")
 trap 'rm -rf -- "$TEMP"' EXIT
