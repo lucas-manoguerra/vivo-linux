@@ -30,6 +30,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 ## Documentación
 
 - [Arquitectura y decisiones técnicas](docs/ARCHITECTURE.md)
+- [Revisión arquitectónica de Omarchy y patrones aplicables](docs/OMARCHY_ARCHITECTURE_REVIEW.md)
 - [Actualizaciones y distribución de paquetes](docs/UPDATES.md)
 - [Empaquetado del sistema Vivo Linux](packaging/vivo-linux-system/README.md)
 - [Inventario de hardware](docs/HARDWARE.md)
@@ -59,7 +60,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. La CI también instala y reinstala el paquete con pacman dentro de un root temporal aislado y comprueba que los archivos personalizados externos al paquete permanecen intactos.
+El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado. Se está ampliando esa validación para probar la actualización real entre dos versiones del paquete.
 
 Todavía no se construye una ISO en CI. GPUi Shell permanece fuera de la imagen hasta resolver su licencia upstream, el empaquetado reproducible y las pruebas de ejecución. Tampoco existe aún un repositorio binario Vivo firmado: `vivo-update` actualiza los repositorios pacman que estén configurados, pero no descarga commits de GitHub como actualizaciones del sistema.
 
