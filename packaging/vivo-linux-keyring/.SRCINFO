@@ -7,7 +7,7 @@ pkgbase = vivo-linux-keyring
 	license = MIT
 	makedepends = git
 	makedepends = gnupg
-	source = vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=1e7460555e5a16b48af2fc5c2a73f06f2324273eee29addeda868b7080075828
+	source = vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=f4de21d49477b858b3a3af93d4b1869b05cdbd9c5a82d733966b293d886460a0
 	sha256sums = SKIP
 
 pkgname = vivo-linux-keyring
