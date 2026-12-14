@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ $# -ne 1 || ! -f "$1" ]]; then
+  echo "Usage: $0 /path/to/vivo-linux-system-*.pkg.tar.zst" >&2
+  exit 2
+fi
+
+PACKAGE=$1
+command -v bsdtar >/dev/null 2>&1 || {
+  echo "test-package: bsdtar is required." >&2
+  exit 1
+}
+command -v pacman >/dev/null 2>&1 || {
+  echo "test-package: pacman is required." >&2
+  exit 1
+}
+
+entries=$(bsdtar -tf "$PACKAGE")
+for expected in \
+  usr/bin/vivo-update \
+  usr/share/vivo-linux/defaults/niri/config.kdl \
+  usr/share/vivo-linux/defaults/gpuishell/config.toml \
+  usr/share/licenses/vivo-linux-system/LICENSE
+do
+  if ! grep -Fxq "$expected" <<<"$entries"; then
+    echo "test-package: missing expected package entry: $expected" >&2
+    exit 1
+  fi
+done
+
+# Defaults belong under /usr/share. Installing into a user's home or replacing
+# system configuration would risk destroying local customizations.
+if grep -Eq '^(home/|etc/skel/|etc/niri/|etc/gpuishell/)' <<<"$entries"; then
+  echo "test-package: package contains a forbidden user/system config path." >&2
+  exit 1
+fi
+
+package_name=$(pacman -Qp --print-format '%n' "$PACKAGE")
+if [[ "$package_name" != vivo-linux-system ]]; then
+  echo "test-package: unexpected package name: $package_name" >&2
+  exit 1
+fi
+
+echo "Package contents and metadata checks passed: $PACKAGE"
