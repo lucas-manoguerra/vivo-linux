@@ -7,7 +7,7 @@ pkgbase = vivo-linux-system
 	license = MIT
 	depends = pacman
 	depends = sudo
-	source = vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=f461e6b555e58b99d8d76b01464c7e5aaa5aeee31881efa4b053e1119329359e
+	source = vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=b7f0a8bc86428f1eb47496222e5e424c3e8819e5b686c36812590b2e32dff77a
 	sha256sums = SKIP
 
 pkgname = vivo-linux-system
