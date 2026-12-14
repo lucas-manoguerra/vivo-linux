@@ -2,6 +2,11 @@ name: GPUi Shell build investigation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/gpui-shell-build-check.yml'
 
 permissions:
   contents: read
