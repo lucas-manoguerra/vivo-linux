@@ -10,7 +10,7 @@ depends=('pacman' 'sudo')
 
 # Pin the source tree to an immutable commit. Update this commit and pkgrel
 # deliberately for each reviewed release; never build from a floating branch.
-_source_commit=f461e6b555e58b99d8d76b01464c7e5aaa5aeee31881efa4b053e1119329359e
+_source_commit=b7f0a8bc86428f1eb47496222e5e424c3e8819e5b686c36812590b2e32dff77a
 source=("vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=${_source_commit}")
 sha256sums=('SKIP')
 
