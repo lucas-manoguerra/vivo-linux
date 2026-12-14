@@ -64,7 +64,7 @@ EOF
 
 PACMAN_ARGS=(--root "$CLIENT_ROOT" --dbpath "$CLIENT_ROOT/var/lib/pacman" --config "$TEMP/pacman.conf" --noconfirm)
 pacman "${PACMAN_ARGS[@]}" -Sy
-pacman "${PACMAN_ARGS[@]}" -S --nodeps "$PACKAGE_NAME"
+pacman "${PACMAN_ARGS[@]}" -S --assume-installed pacman=1 --assume-installed sudo=1 "$PACKAGE_NAME"
 test -x "$CLIENT_ROOT/usr/bin/vivo-update"
 test -s "$CLIENT_ROOT/usr/share/licenses/vivo-linux-system/LICENSE"
 
