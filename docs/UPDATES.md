@@ -62,7 +62,7 @@ Los cambios de configuración deben instalarse de forma conservadora: respetar a
 
 ## Estado actual y pendientes
 
-Implementado en el repositorio: `scripts/vivo-update`, un comando seguro y explícito para ejecutar una actualización completa de pacman en un sistema instalado.
+Implementado en el repositorio: `scripts/vivo-update` y un PKGBUILD inicial para `vivo-linux-system`. El paquete instala el comando `vivo-update` y publica las configuraciones predeterminadas en `/usr/share/vivo-linux/defaults/`, sin sobrescribir las preferencias del usuario. Puede construirse localmente siguiendo [packaging/vivo-linux-system/README.md](../packaging/vivo-linux-system/README.md).
 
 Todavía no implementado: paquete `vivo-linux-system`, repositorio binario firmado, clave pública oficial, canal estable, CI de compilación/publicación y migraciones de configuración. Hasta entonces, `vivo-update` actualizará únicamente los repositorios configurados en el equipo; no convierte automáticamente los commits de GitHub en actualizaciones instalables.
 
