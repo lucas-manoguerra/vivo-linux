@@ -62,7 +62,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado, incluida la actualización real entre dos versiones, y ensambla un repositorio de prueba con firmas OpenPGP efímeras, comprueba la confianza en un keyring aislado y verifica la instalación desde ese repositorio con política estricta de firmas.
+El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado, incluida la actualización real entre dos versiones, y ensambla un repositorio de prueba con firmas OpenPGP efímeras, comprueba la confianza en un keyring aislado y verifica la instalación desde ese repositorio con política estricta de firmas y rechaza paquetes o bases de datos sin firma.
 
 Todavía no se construye una ISO en CI. GPUi Shell permanece fuera de la imagen hasta resolver su licencia upstream, el empaquetado reproducible y las pruebas de ejecución. Todavía no existe un repositorio binario Vivo de producción: el constructor y su prueba con claves efímeras ya están en CI, pero faltan la clave oficial, el hosting, el bootstrap de confianza y la publicación segura. `vivo-update` actualiza los repositorios pacman que estén configurados, pero no descarga commits de GitHub como actualizaciones del sistema.
 
