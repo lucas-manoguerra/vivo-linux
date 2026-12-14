@@ -15,7 +15,7 @@ El paquete es un primer artefacto de desarrollo. Todavía no está publicado en 
 
 ## Validación automatizada
 
-El workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) ejecuta `bash -n` y ShellCheck sobre los scripts del proyecto y construye este paquete con `makepkg` dentro de un contenedor Arch Linux. La compilación de CI es una comprobación de empaquetado, no sustituye las pruebas de instalación, actualización y ejecución en una máquina virtual.
+El workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) ejecuta `bash -n` y ShellCheck sobre los scripts del proyecto y construye este paquete con `makepkg` dentro de un contenedor Arch Linux. La CI también ejecuta `scripts/test-package` sobre el artefacto recién construido: comprueba los archivos esperados, el nombre del paquete y que no se instalen configuraciones directamente en homes ni en rutas de configuración del sistema. Esta comprobación protege contra sobrescrituras accidentales, pero no sustituye las pruebas de instalación, actualización y ejecución en una máquina virtual.
 
 ## Integración futura
 
