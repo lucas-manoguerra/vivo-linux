@@ -10,11 +10,15 @@ El desarrollo se divide en etapas. Superar una etapa no autoriza automáticament
 - [x] CI construye `vivo-linux-system` en Arch Linux.
 - [x] Perfil archiso versionado.
 - [x] Dependencias de construcción documentadas.
-- [ ] CI prepara el perfil archiso desde el template oficial en un entorno limpio.
+- [x] CI prepara el perfil archiso desde el template oficial en un entorno limpio.
 - [ ] ISO generada desde un entorno limpio.
 - [ ] Sumas SHA-256 generadas y verificadas.
 - [ ] Registro de versiones y fecha de construcción.
-- [ ] Prueba automatizada del usuario y sesión Live pasa en CI.
+- [x] Prueba automatizada del usuario y sesión Live pasa en CI.
+
+La CI #35 completó estas verificaciones y publicó el artefacto `vivo-linux-system-package`.
+El artefacto corresponde al paquete `vivo-linux-system 0.1.0-1`, no a una ISO.
+SHA-256 del ZIP del artefacto de Actions: `b7b4621f72d72f431cbb4b0062921dee05d6397f3792057ecb4c8120f601e60f`.
 
 ## Etapa 2 — Máquina virtual
 
