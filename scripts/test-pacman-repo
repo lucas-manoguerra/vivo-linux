@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 
 if [[ $# -ne 1 || ! -f "$1" ]]; then
-  printf 'Usage: %s package.pkg.tar.zst\\n' "$0" >&2
+  printf 'Usage: %s package.pkg.tar.zst\n' "$0" >&2
   exit 2
 fi
 PACKAGE=$(realpath "$1")
-for command in gpg repo-add pacman; do
-  command -v "$command" >/dev/null 2>&1 || { printf 'Missing command: %s\\n' "$command" >&2; exit 1; }
+for command in gpg repo-add pacman pacman-key; do
+  command -v "$command" >/dev/null 2>&1 || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
 done
 
 TEMP=$(mktemp -d "${TMPDIR:-/tmp}/vivo-repo-test.XXXXXX")
@@ -35,8 +35,37 @@ tar --wildcards -xOf "$OUTPUT/vivo.db" '*/desc' > "$TEMP/database-desc"
 grep -Fxq "$PACKAGE_NAME" "$TEMP/database-desc"
 
 if bash "$(dirname "$0")/build-pacman-repo" "$TEMP/packages" "$OUTPUT" "$KEY" >/dev/null 2>&1; then
-  printf 'Builder unexpectedly overwrote an existing repository.\\n' >&2
+  printf 'Builder unexpectedly overwrote an existing repository.\n' >&2
   exit 1
 fi
 
-printf 'Signed pacman repository test passed for %s.\\n' "$PACKAGE_NAME"
+# Exercise the actual pacman client with an isolated keyring and root. Import
+# the ephemeral public key, then explicitly locally-sign its full fingerprint.
+gpg --batch --armor --export "$KEY" > "$TEMP/repository-signing-key.asc"
+PACMAN_GNUPG="$TEMP/pacman-gnupg"
+pacman-key --gpgdir "$PACMAN_GNUPG" --init
+pacman-key --gpgdir "$PACMAN_GNUPG" --add "$TEMP/repository-signing-key.asc"
+pacman-key --gpgdir "$PACMAN_GNUPG" --lsign-key "$KEY"
+
+CLIENT_ROOT="$TEMP/client-root"
+mkdir -p "$CLIENT_ROOT"
+cat > "$TEMP/pacman.conf" <<EOF
+[options]
+Architecture = auto
+GPGDir = $PACMAN_GNUPG
+SigLevel = Required TrustedOnly
+LocalFileSigLevel = Required TrustedOnly
+CacheDir = $TEMP/cache
+
+[vivo]
+SigLevel = Required TrustedOnly
+Server = file://$OUTPUT
+EOF
+
+PACMAN_ARGS=(--root "$CLIENT_ROOT" --dbpath "$CLIENT_ROOT/var/lib/pacman" --config "$TEMP/pacman.conf" --noconfirm)
+pacman "${PACMAN_ARGS[@]}" -Sy
+pacman "${PACMAN_ARGS[@]}" -S --nodeps "$PACKAGE_NAME"
+test -x "$CLIENT_ROOT/usr/bin/vivo-update"
+test -s "$CLIENT_ROOT/usr/share/licenses/vivo-linux-system/LICENSE"
+
+printf 'Signed pacman repository and strict client installation test passed for %s.\n' "$PACKAGE_NAME"
