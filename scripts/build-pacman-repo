@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  printf 'Usage: %s PACKAGE_DIR OUTPUT_DIR GPG_KEY_FINGERPRINT_OR_ID\n' "$0" >&2
+  printf 'Builds a signed repository in a new directory; it never publishes it.\n' >&2
+}
+
+if [[ $# -ne 3 ]]; then usage; exit 2; fi
+PACKAGE_DIR=$(realpath "$1")
+OUTPUT_DIR=$(realpath -m "$2")
+SIGNING_KEY=$3
+
+for command in gpg repo-add; do
+  command -v "$command" >/dev/null 2>&1 || {
+    printf 'Required command not found: %s\n' "$command" >&2
+    exit 1
+  }
+done
+[[ -d "$PACKAGE_DIR" ]] || { printf 'Package directory not found: %s\n' "$PACKAGE_DIR" >&2; exit 1; }
+[[ ! -e "$OUTPUT_DIR" ]] || { printf 'Output already exists; refusing to overwrite: %s\n' "$OUTPUT_DIR" >&2; exit 1; }
+[[ -n "$SIGNING_KEY" ]] || { printf 'A signing key fingerprint or ID is required.\n' >&2; exit 1; }
+
+mapfile -d '' PACKAGES < <(find "$PACKAGE_DIR" -maxdepth 1 -type f -name '*.pkg.tar.zst' -print0 | sort -z)
+(("${#PACKAGES[@]}" > 0)) || { printf 'No .pkg.tar.zst packages found in %s\n' "$PACKAGE_DIR" >&2; exit 1; }
+
+if ! gpg --batch --list-secret-keys "$SIGNING_KEY" >/dev/null 2>&1; then
+  printf 'No usable secret key found for: %s\n' "$SIGNING_KEY" >&2
+  exit 1
+fi
+
+OUTPUT_PARENT=$(dirname "$OUTPUT_DIR")
+mkdir -p "$OUTPUT_PARENT"
+STAGING_DIR=$(mktemp -d "$OUTPUT_PARENT/.vivo-repo.XXXXXX")
+cleanup() {
+  [[ -z "${STAGING_DIR:-}" ]] || rm -rf -- "$STAGING_DIR"
+}
+trap cleanup EXIT
+
+for source_package in "${PACKAGES[@]}"; do
+  package="$STAGING_DIR/$(basename "$source_package")"
+  install -m 0644 "$source_package" "$package"
+  gpg --batch --yes --local-user "$SIGNING_KEY" --detach-sign \
+    --output "$package.sig" "$package"
+  gpg --batch --verify "$package.sig" "$package"
+done
+
+repo-add --sign --key "$SIGNING_KEY" "$STAGING_DIR/vivo.db.tar.zst" \
+  "$STAGING_DIR"/*.pkg.tar.zst
+
+gpg --batch --verify "$STAGING_DIR/vivo.db.tar.zst.sig" "$STAGING_DIR/vivo.db.tar.zst"
+test -s "$STAGING_DIR/vivo.db"
+mv -- "$STAGING_DIR" "$OUTPUT_DIR"
+STAGING_DIR=""
+
+printf 'Signed repository assembled at: %s\n' "$OUTPUT_DIR"
+printf 'This command does not upload or publish the repository.\n'
