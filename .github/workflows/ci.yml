@@ -30,8 +30,10 @@ jobs:
               git config --system init.defaultObjectFormat sha256
               bash -n scripts/vivo-update
               bash -n build/archiso/build.sh
-              shellcheck scripts/vivo-update build/archiso/build.sh
+              bash -n scripts/test-live-profile
+              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile
               niri validate --config /workspace/desktop/niri/config.kdl
+              bash scripts/test-live-profile
               useradd --create-home builder
               chown -R builder:builder /workspace/packaging/vivo-linux-system
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo > .SRCINFO.generated && diff -u .SRCINFO .SRCINFO.generated && rm .SRCINFO.generated"
