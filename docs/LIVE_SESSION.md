@@ -9,7 +9,7 @@ La ISO de desarrollo inicia una sesión de usuario sin privilegios para probar N
 1. systemd-sysusers crea el usuario local `vivo` (UID 1000) y su grupo.
 2. systemd-tmpfiles prepara `/home/vivo` y copia los valores predeterminados desde `/etc/skel`.
 3. getty realiza autologin únicamente en `tty1` como `vivo`.
-4. El shell de login ejecuta `niri-session` en esa terminal.
+4. El shell de login ejecuta `niri-session -l` en esa terminal. La opción `-l` evita que el shell de login relanzado por niri-session vuelva a ejecutar el perfil y cree un bucle.
 5. Niri lee `~/.config/niri/config.kdl`; GPUi Shell se iniciará desde Niri cuando su binario esté incluido en la imagen.
 
 La contraseña de root queda bloqueada en el overlay. El usuario Live no recibe privilegios de sudo por defecto.
