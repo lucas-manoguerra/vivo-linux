@@ -1,0 +1,22 @@
+# vivo-linux: GPUi Shell initial configuration.
+# Se conserva deliberadamente el tema predeterminado upstream durante la fase
+# de integración. La identidad visual propia se definirá después de validar
+# funcionamiento y accesibilidad.
+
+[bar]
+position = "top"
+start = ["LauncherBtn", "Workspaces"]
+center = ["ActiveWindow"]
+end = ["Clock", "Mpris", "Notifications", "Systray", "KeyboardLayout", "Battery", "Settings"]
+
+[launcher]
+width = 600.0
+height = 450.0
+
+[osd]
+position = "right"
+
+[control_center.power_actions]
+sleep = "systemctl suspend"
+reboot = "systemctl reboot"
+poweroff = "systemctl poweroff"
