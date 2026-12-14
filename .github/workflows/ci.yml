@@ -26,7 +26,7 @@ jobs:
             archlinux:latest \
             bash -euxo pipefail -c '
               pacman -Syu --noconfirm
-              pacman -S --noconfirm --needed bash base-devel git shellcheck niri systemd archiso
+              pacman -S --noconfirm --needed bash base-devel git shellcheck niri systemd archiso xdg-desktop-portal-gtk
               git config --system init.defaultObjectFormat sha256
               bash -n scripts/vivo-update
               bash -n build/archiso/build.sh
@@ -43,3 +43,11 @@ jobs:
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo > .SRCINFO.generated && diff -u .SRCINFO .SRCINFO.generated && rm .SRCINFO.generated"
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --nodeps --noconfirm"
             '
+
+      - name: Upload built Arch package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vivo-linux-system-package
+          path: packaging/vivo-linux-system/*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 14
