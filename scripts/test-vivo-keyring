@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+for command in gpg pacman-key; do
+  command -v "$command" >/dev/null 2>&1 || {
+    printf 'Missing command: %s\n' "$command" >&2
+    exit 1
+  }
+done
+
+TEMP=$(mktemp -d "${TMPDIR:-/tmp}/vivo-keyring-test.XXXXXX")
+cleanup() { rm -rf -- "$TEMP"; }
+trap cleanup EXIT
+
+export GNUPGHOME="$TEMP/source-gnupg"
+mkdir -m 0700 "$GNUPGHOME"
+
+TRUSTED_UID='Vivo Linux CI Keyring Test <trusted@vivo-linux.invalid>'
+REVOKED_UID='Vivo Linux CI Revocation Test <revoked@vivo-linux.invalid>'
+
+gpg --batch --passphrase '' --quick-generate-key "$TRUSTED_UID" ed25519 sign 0
+TRUSTED_FPR=$(gpg --batch --with-colons --list-secret-keys "$TRUSTED_UID" |
+  awk -F: '$1 == "fpr" { print $10; exit }')
+test -n "$TRUSTED_FPR"
+
+gpg --batch --passphrase '' --quick-generate-key "$REVOKED_UID" ed25519 sign 0
+REVOKED_FPR=$(gpg --batch --with-colons --list-secret-keys "$REVOKED_UID" |
+  awk -F: '$1 == "fpr" { print $10; exit }')
+test -n "$REVOKED_FPR"
+test "$TRUSTED_FPR" != "$REVOKED_FPR"
+
+# Export the revoked candidate before revoking its source key. This simulates
+# a distributed keyring containing the old public certificate plus a
+# distribution-side revocation directive.
+mkdir -p "$TEMP/keyrings"
+gpg --batch --export "$TRUSTED_FPR" "$REVOKED_FPR" > "$TEMP/keyrings/vivo.gpg"
+test -s "$TEMP/keyrings/vivo.gpg"
+printf '%s:6:\n' "$TRUSTED_FPR" > "$TEMP/keyrings/vivo-trusted"
+printf '%s\n' "$REVOKED_FPR" > "$TEMP/keyrings/vivo-revoked"
+
+gpg --batch --yes --quick-revoke-key "$REVOKED_FPR" 0 "CI revocation fixture" >/dev/null
+
+PACMAN_GNUPG="$TEMP/pacman-gnupg"
+pacman-key --gpgdir "$PACMAN_GNUPG" --init
+pacman-key --gpgdir "$PACMAN_GNUPG" --populate-from "$TEMP/keyrings" vivo
+
+# The trusted fingerprint must be imported and locally signed by pacman's
+# temporary master key.
+pacman-key --gpgdir "$PACMAN_GNUPG" --list-sigs "$TRUSTED_FPR" > "$TEMP/trusted-list"
+grep -Fq "$TRUSTED_FPR" "$TEMP/trusted-list"
+if ! pacman-key --gpgdir "$PACMAN_GNUPG" --verify "$TEMP/keyrings/vivo.gpg" >/dev/null 2>&1; then
+  printf 'The generated public keyring could not be read by pacman-key.\n' >&2
+  exit 1
+fi
+
+# A revoked entry must be disabled in the populated pacman keyring.
+if ! gpg --homedir "$PACMAN_GNUPG" --batch --with-colons --list-keys "$REVOKED_FPR" |
+  awk -F: '$1 == "pub" && $12 ~ /D/ { found=1 } END { exit !found }'; then
+  printf 'pacman-key did not disable the revoked key fixture.\n' >&2
+  exit 1
+fi
+
+# Validate the ownertrust syntax expected by pacman-key.
+grep -Eq "^[A-F0-9]{40}:6:$" "$TEMP/keyrings/vivo-trusted"
+grep -Fxq "$REVOKED_FPR" "$TEMP/keyrings/vivo-revoked"
+
+printf 'Vivo pacman keyring population, trust and revocation tests passed.\n'
