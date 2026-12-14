@@ -36,7 +36,7 @@ if grep -Eq '^(home/|etc/skel/|etc/niri/|etc/gpuishell/)' <<<"$entries"; then
   exit 1
 fi
 
-package_name=$(pacman -Qp --print-format '%n' "$PACKAGE")
+package_name=$(pacman -Qp "$PACKAGE" | awk 'NR == 1 {print $1}')
 if [[ "$package_name" != vivo-linux-system ]]; then
   echo "test-package: unexpected package name: $package_name" >&2
   exit 1
