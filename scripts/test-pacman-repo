@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 
 if [[ $# -ne 1 || ! -f "$1" ]]; then
-  printf 'Usage: %s package.pkg.tar.zst\n' "$0" >&2
+  printf 'Usage: %s package.pkg.tar.zst\\n' "$0" >&2
   exit 2
 fi
 PACKAGE=$(realpath "$1")
 for command in gpg repo-add pacman; do
-  command -v "$command" >/dev/null 2>&1 || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
+  command -v "$command" >/dev/null 2>&1 || { printf 'Missing command: %s\\n' "$command" >&2; exit 1; }
 done
 
 TEMP=$(mktemp -d "${TMPDIR:-/tmp}/vivo-repo-test.XXXXXX")
@@ -16,7 +16,7 @@ trap cleanup EXIT
 export GNUPGHOME="$TEMP/gnupg"
 mkdir -m 0700 "$GNUPGHOME"
 
-gpg --batch --passphrase '' --quick-generate-key \
+gpg --batch --passphrase '' --quick-generate-key \\
   'Vivo Linux CI Signing Test <ci-signing@vivo-linux.invalid>' ed25519 sign 0
 KEY=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" {print $10; exit}')
 test -n "$KEY"
@@ -31,12 +31,12 @@ PACKAGE_FILE=$(find "$OUTPUT" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)
 test -n "$PACKAGE_FILE"
 gpg --batch --verify "$PACKAGE_FILE.sig" "$PACKAGE_FILE"
 gpg --batch --verify "$OUTPUT/vivo.db.tar.zst.sig" "$OUTPUT/vivo.db.tar.zst"
-tar -xOf "$OUTPUT/vivo.db" */desc | grep -Fqx "%NAME%" || true
-tar -xOf "$OUTPUT/vivo.db" */desc | grep -Fqx "$PACKAGE_NAME"
+tar --wildcards -xOf "$OUTPUT/vivo.db" '*/desc' > "$TEMP/database-desc"
+grep -Fxq "$PACKAGE_NAME" "$TEMP/database-desc"
 
 if bash "$(dirname "$0")/build-pacman-repo" "$TEMP/packages" "$OUTPUT" "$KEY" >/dev/null 2>&1; then
-  printf 'Builder unexpectedly overwrote an existing repository.\n' >&2
+  printf 'Builder unexpectedly overwrote an existing repository.\\n' >&2
   exit 1
 fi
 
-printf 'Signed pacman repository test passed for %s.\n' "$PACKAGE_NAME"
+printf 'Signed pacman repository test passed for %s.\\n' "$PACKAGE_NAME"
