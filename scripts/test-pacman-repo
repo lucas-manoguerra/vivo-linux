@@ -48,7 +48,7 @@ pacman-key --gpgdir "$PACMAN_GNUPG" --add "$TEMP/repository-signing-key.asc"
 pacman-key --gpgdir "$PACMAN_GNUPG" --lsign-key "$KEY"
 
 CLIENT_ROOT="$TEMP/client-root"
-mkdir -p "$CLIENT_ROOT"
+mkdir -p "$CLIENT_ROOT/var/lib/pacman" "$TEMP/cache"
 cat > "$TEMP/pacman.conf" <<EOF
 [options]
 Architecture = auto
