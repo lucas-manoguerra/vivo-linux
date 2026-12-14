@@ -30,14 +30,6 @@ case "${1:---prepare-only}" in
 esac
 if (($# > 1)); then usage >&2; exit 2; fi
 
-if [[ $EUID -ne 0 ]]; then
-  echo "ERROR: run this script as root (required by mkarchiso)." >&2
-  exit 1
-fi
-if ! command -v mkarchiso >/dev/null 2>&1; then
-  echo "ERROR: mkarchiso not found. Install the archiso package on an Arch build host." >&2
-  exit 1
-fi
 if [[ ! -d "$RELENG_DIR" || ! -f "$RELENG_DIR/profiledef.sh" || ! -d "$RELENG_DIR/airootfs" ]]; then
   echo "ERROR: official releng profile not found at: $RELENG_DIR" >&2
   echo "Set ARCHISO_RELENG_DIR to a valid archiso releng profile directory." >&2
@@ -64,6 +56,14 @@ echo "Template: $RELENG_DIR"
 echo "No ISO was built and no physical disk was modified."
 
 if [[ $MODE == "build" ]]; then
+  if [[ $EUID -ne 0 ]]; then
+    echo "ERROR: run the build mode as root (required by mkarchiso)." >&2
+    exit 1
+  fi
+  if ! command -v mkarchiso >/dev/null 2>&1; then
+    echo "ERROR: mkarchiso not found. Install the archiso package on an Arch build host." >&2
+    exit 1
+  fi
   mkdir -p -- "$WORK_DIR" "$OUT_DIR"
   mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
   echo "ISO build finished. Review and test the image in a VM before any hardware test."
