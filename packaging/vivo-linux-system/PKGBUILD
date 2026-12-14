@@ -5,17 +5,19 @@ pkgrel=1
 pkgdesc='Base configuration and maintenance command for Vivo Linux'
 arch=('any')
 url='https://github.com/lucas-manoguerra/vivo-linux'
-license=('custom')
+license=('MIT')
 depends=('pacman' 'sudo')
 
 # Pin the source tree to an immutable commit. Update this commit and pkgrel
 # deliberately for each reviewed release; never build from a floating branch.
-_source_commit=61519127a18f453e1ff7dbb6e3af8f63ed4656e69890a387afa672aad6564f75
+_source_commit=f461e6b555e58b99d8d76b01464c7e5aaa5aeee31881efa4b053e1119329359e
 source=("vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=${_source_commit}")
 sha256sums=('SKIP')
 
 package() {
   cd "${srcdir}/vivo-linux"
+
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 
   install -Dm755 scripts/vivo-update "${pkgdir}/usr/bin/vivo-update"
   install -Dm644 desktop/niri/config.kdl \
