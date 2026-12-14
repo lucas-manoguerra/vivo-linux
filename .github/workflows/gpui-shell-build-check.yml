@@ -39,6 +39,8 @@ jobs:
               test -x target/release/gpuishell
               file target/release/gpuishell
               readelf -d target/release/gpuishell
+              ldd target/release/gpuishell | tee /tmp/gpuishell-ldd.txt
+              ! grep -q "not found" /tmp/gpuishell-ldd.txt
             '
 
       - name: Record scope
