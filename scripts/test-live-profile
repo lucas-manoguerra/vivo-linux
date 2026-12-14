@@ -33,7 +33,7 @@ stat -c '%u:%g %a %n' / /tmp "$ROOT" "$ROOT/home"
 systemd-tmpfiles --root="$ROOT" --create --prefix=/home/vivo
 
 grep -q '^vivo:x:1000:' "$ROOT/etc/passwd"
-grep -q '^root:!\\*:' "$ROOT/etc/shadow"
+grep -q '^root:!\*:' "$ROOT/etc/shadow"
 grep -q -- '--autologin vivo' \
   "$ROOT/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 grep -q 'exec niri-session -l' "$ROOT/etc/skel/.bash_profile"
