@@ -35,9 +35,13 @@ EOF
 printf 'user-custom-config\n' > "$ROOT/home/testuser/.config/niri/config.kdl"
 printf 'system-custom-config\n' > "$ROOT/etc/niri/config.kdl"
 
+PACMAN_VERSION=$(pacman -Q pacman | awk '{print $2}')
+SUDO_VERSION=$(pacman -Q sudo | awk '{print $2}')
+
 install_package() {
   pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
-    --config "$ROOT/etc/pacman.conf" --nodeps --noconfirm -U "$PACKAGE"
+    --config "$ROOT/etc/pacman.conf" --assume-installed "pacman=$PACMAN_VERSION" \
+    --assume-installed "sudo=$SUDO_VERSION" --noconfirm -U "$PACKAGE"
 }
 
 install_package
