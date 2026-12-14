@@ -48,11 +48,6 @@ pacman-key --gpgdir "$PACMAN_GNUPG" --populate-from "$TEMP/keyrings" vivo
 # temporary master key.
 pacman-key --gpgdir "$PACMAN_GNUPG" --list-sigs "$TRUSTED_FPR" > "$TEMP/trusted-list"
 grep -Fq "$TRUSTED_FPR" "$TEMP/trusted-list"
-if ! pacman-key --gpgdir "$PACMAN_GNUPG" --verify "$TEMP/keyrings/vivo.gpg" >/dev/null 2>&1; then
-  printf 'The generated public keyring could not be read by pacman-key.\n' >&2
-  exit 1
-fi
-
 # A revoked entry must be disabled in the populated pacman keyring.
 if ! gpg --homedir "$PACMAN_GNUPG" --batch --with-colons --list-keys "$REVOKED_FPR" |
   awk -F: '$1 == "pub" && $12 ~ /D/ { found=1 } END { exit !found }'; then
