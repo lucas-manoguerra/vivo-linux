@@ -1,7 +1,7 @@
 # vivo-linux
 
 **Distribución Linux personalizada basada en Arch Linux para ASUS VivoBook.**  
-**Estado:** diseño y preparación de la primera imagen Live.
+**Estado:** configuración inicial del escritorio y selección de paquetes; perfil archiso todavía incompleto.
 
 El objetivo es construir un sistema reproducible, mantenible y adaptado inicialmente al ASUS VivoBook X512DAP_F512DA. La prioridad es validar compatibilidad y estabilidad antes de realizar optimizaciones.
 
@@ -33,17 +33,21 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 - [Inventario de hardware](docs/HARDWARE.md)
 - [Diseño e integración del escritorio](docs/DESKTOP.md)
 - [Plan de pruebas y criterios de aceptación](docs/TESTING.md)
+- [Selección inicial de paquetes](build/archiso/packages.x86_64)
 - [Estado de la construcción con archiso](build/archiso/README.md)
+- [Configuración inicial de niri](desktop/niri/config.kdl)
+- [Configuración inicial de GPUi Shell](desktop/gpui-shell/config.toml)
 
 ## Hoja de ruta
 
-1. Documentar arquitectura y hardware.
-2. Preparar un perfil reproducible de archiso y seleccionar paquetes.
-3. Compilar e integrar niri y GPUi Shell.
-4. Construir una ISO y probarla en una máquina virtual.
-5. Probar la sesión Live en el VivoBook y validar el hardware.
-6. Medir rendimiento, consumo y estabilidad; corregir problemas.
-7. Evaluar una eventual instalación solo con autorización expresa.
+1. Documentar arquitectura y hardware. (completado)
+2. Seleccionar paquetes y preparar configuraciones iniciales de escritorio. (en curso)
+3. Completar el perfil archiso y el overlay Live.
+4. Empaquetar GPUi Shell de forma reproducible e integrar la sesión.
+5. Construir una ISO y probarla en una máquina virtual.
+6. Probar la sesión Live en el VivoBook y validar el hardware.
+7. Medir rendimiento, consumo y estabilidad; corregir problemas.
+8. Evaluar una eventual instalación solo con autorización expresa.
 
 ## Seguridad durante el desarrollo
 
@@ -51,4 +55,4 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El repositorio contiene la documentación inicial. Todavía no existe una ISO funcional ni un perfil archiso validado. No considerar el proyecto listo para uso diario hasta superar las etapas de prueba.
+El repositorio ya contiene documentación, lista inicial de paquetes y configuraciones preliminares para niri y GPUi Shell. Todavía no existe una ISO funcional ni un perfil archiso validado. No considerar el proyecto listo para uso diario hasta superar las etapas de prueba.
