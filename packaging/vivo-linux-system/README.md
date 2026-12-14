@@ -20,7 +20,7 @@ El workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) ejecuta
 ## Integración futura
 
 Antes de incluirlo en una instalación normal se debe:
-- definir y aplicar una licencia explícita al contenido del proyecto;
+- mantener el archivo `LICENSE` incluido y revisar que las contribuciones nuevas sean compatibles con MIT;
 - añadir pruebas de paquete y compatibilidad a CI;
 - validar las rutas y el comportamiento con una instalación limpia y una actualización;
 - firmar el paquete y publicarlo en el repositorio oficial de Vivo Linux;
