@@ -33,6 +33,6 @@ jobs:
               shellcheck scripts/vivo-update build/archiso/build.sh
               useradd --create-home builder
               chown -R builder:builder /workspace/packaging/vivo-linux-system
-              su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo"
+              su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo > .SRCINFO.generated && diff -u .SRCINFO .SRCINFO.generated && rm .SRCINFO.generated"
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --nodeps --noconfirm"
             '
