@@ -69,7 +69,7 @@ archiso overlay:
 - `docs/**`: architecture, hardware, desktop, update, testing, and reference
   documentation.
 - `scripts/test-*`: isolated validation tools, including pacman repository and Vivo keyring bootstrap tests.
-- `scripts/build-pacman-repo`: assembles a locally signed repository in a new output directory; not installed.
+- `scripts/build-pacman-repo`: assembles a locally signed repository in a new output directory; not installed.\n- `scripts/validate-vivo-keyring`: validates staged public keyring files against an explicitly approved full fingerprint; not installed.
 - `build/archiso/build.sh`, `build/archiso/packages.x86_64`, and the
   archiso profile preparation logic: build inputs and tooling.
 - `packaging/vivo-linux-system/PKGBUILD`, `.SRCINFO`, and package README:
