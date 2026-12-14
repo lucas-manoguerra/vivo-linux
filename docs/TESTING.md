@@ -2,8 +2,12 @@
 
 El desarrollo se divide en etapas. Superar una etapa no autoriza automáticamente a instalar el sistema en el disco interno.
 
-## Etapa 1 — Construcción
+## Etapa 1 — Construcción y CI
 
+- [x] CI valida sintaxis Bash y ShellCheck.
+- [x] CI valida la configuración de Niri con `niri validate`.
+- [x] CI comprueba que `.SRCINFO` coincide con `PKGBUILD`.
+- [x] CI construye `vivo-linux-system` en Arch Linux.
 - [ ] Perfil archiso versionado.
 - [ ] Dependencias de construcción documentadas.
 - [ ] ISO generada desde un entorno limpio.
