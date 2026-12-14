@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+OVERLAY="$REPO_ROOT/build/archiso/overlay"
+ROOT="$(mktemp -d)"
+trap 'rm -rf -- "$ROOT"' EXIT
+
+# Assemble a miniature airootfs with the exact Live overlay and shipped skeleton.
+mkdir -p "$ROOT/etc/skel/.config/niri" "$ROOT/etc/skel/.config/gpuishell"
+cp -a "$OVERLAY/." "$ROOT/"
+install -m 0644 "$REPO_ROOT/desktop/niri/config.kdl" \
+  "$ROOT/etc/skel/.config/niri/config.kdl"
+install -m 0644 "$REPO_ROOT/desktop/gpui-shell/config.toml" \
+  "$ROOT/etc/skel/.config/gpuishell/config.toml"
+
+# Exercise the actual systemd account and tmpfiles parsers in an isolated root.
+systemd-sysusers --root="$ROOT" --create
+systemd-tmpfiles --root="$ROOT" --create --prefix=/home/vivo
+
+grep -q '^vivo:x:1000:' "$ROOT/etc/passwd"
+grep -q '^root:!\*:' "$ROOT/etc/shadow"
+test -d "$ROOT/home/vivo/.config/niri"
+test -d "$ROOT/home/vivo/.config/gpuishell"
+test -f "$ROOT/home/vivo/.config/niri/config.kdl"
+test -f "$ROOT/home/vivo/.config/gpuishell/config.toml"
+test -f "$ROOT/home/vivo/.bash_profile"
+test "$(stat -c '%u:%g' "$ROOT/home/vivo/.config/niri/config.kdl")" = "1000:1000"
+test "$(stat -c '%u:%g' "$ROOT/home/vivo/.bash_profile")" = "1000:1000"
+
+echo "Live profile account and home initialization checks passed."
