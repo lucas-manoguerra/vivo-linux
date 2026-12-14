@@ -68,7 +68,7 @@ archiso overlay:
 - `.github/**`: CI workflows.
 - `docs/**`: architecture, hardware, desktop, update, testing, and reference
   documentation.
-- `scripts/test-*`: isolated validation tools.
+- `scripts/test-*`: isolated validation tools, including pacman repository and Vivo keyring bootstrap tests.
 - `scripts/build-pacman-repo`: assembles a locally signed repository in a new output directory; not installed.
 - `build/archiso/build.sh`, `build/archiso/packages.x86_64`, and the
   archiso profile preparation logic: build inputs and tooling.
