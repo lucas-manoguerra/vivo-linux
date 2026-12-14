@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(mktemp -d /tmp/vivo-update-test.XXXXXX)"
+trap 'rm -rf -- "$ROOT"' EXIT
+
+mkdir -p "$ROOT/bin"
+cat >"$ROOT/bin/pacman" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$VIVO_PACMAN_ARGS_FILE"
+MOCK
+chmod 0755 "$ROOT/bin/pacman"
+
+export VIVO_PACMAN_ARGS_FILE="$ROOT/pacman.args"
+PATH="$ROOT/bin:$PATH" bash "$SCRIPT_DIR/vivo-update"
+
+mapfile -t args <"$VIVO_PACMAN_ARGS_FILE"
+if [[ "${#args[@]}" -ne 1 || "${args[0]}" != "-Syu" ]]; then
+  printf 'test-vivo-update: expected exactly pacman -Syu; got: %s\n' "${args[*]-<none>}" >&2
+  exit 1
+fi
+
+echo "vivo-update invokes only a full pacman upgrade."
