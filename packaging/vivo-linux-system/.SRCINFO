@@ -1,0 +1,13 @@
+pkgbase = vivo-linux-system
+	pkgdesc = Base configuration and maintenance command for Vivo Linux
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/lucas-manoguerra/vivo-linux
+	arch = any
+	license = MIT
+	depends = pacman
+	depends = sudo
+	source = vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=f461e6b555e58b99d8d76b01464c7e5aaa5aeee31881efa4b053e1119329359e
+	sha256sums = SKIP
+
+pkgname = vivo-linux-system
