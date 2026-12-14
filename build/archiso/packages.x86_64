@@ -1,0 +1,53 @@
+# Base system and boot support
+base
+linux
+linux-firmware
+amd-ucode
+mkinitcpio
+sudo
+
+# Wayland desktop
+niri
+mesa
+vulkan-radeon
+xwayland-satellite
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+polkit
+polkit-gnome
+
+# GPUi Shell runtime integrations
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+libpulse
+networkmanager
+bluez
+bluez-utils
+upower
+brightnessctl
+
+# Basic desktop applications and utilities
+alacritty
+thunar
+firefox
+xdg-user-dirs
+xdg-utils
+wl-clipboard
+grim
+slurp
+wayland-utils
+mesa-utils
+foot-terminfo
+noto-fonts
+ttf-dejavu
+ttf-liberation
+
+# Diagnostics
+fastfetch
+inxi
+pciutils
+usbutils
+rfkill
