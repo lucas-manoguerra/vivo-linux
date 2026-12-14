@@ -114,7 +114,8 @@ Vivo Linux can grow toward that model incrementally:
   suspend/resume and basic peripherals;
 - physical-hardware acceptance: only after explicit authorization.
 
-The current CI validates package construction and isolated package operations
+The current CI validates package construction and isolated package operations,
+including a signed repository sync and strict-signature client installation,
 and prepares the archiso profile. It does not yet build or boot a complete ISO.
 
 ## Patterns not to copy blindly
@@ -141,8 +142,9 @@ Completed:
 
 Remaining priorities:
 
-1. Define the signed package repository and key lifecycle before publishing
-   installable update channels.
+1. Define production hosting, signing-key custody, and trust bootstrap before
+   publishing installable update channels. Repository assembly and strict
+   client-side signature verification are already covered by CI.
 2. Validate GPUi Shell's redistribution rights before packaging it.
 3. Build and boot a complete Live ISO in a VM before any physical-device test.
 
