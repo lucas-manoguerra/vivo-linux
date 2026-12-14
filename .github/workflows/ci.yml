@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arch-package:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build and lint tools
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed bash base-devel git shellcheck
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/vivo-update
+          bash -n build/archiso/build.sh
+          shellcheck scripts/vivo-update build/archiso/build.sh
+      - name: Build system package
+        run: |
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE/packaging/vivo-linux-system' && makepkg --printsrcinfo"
+          su builder -c "cd '$GITHUB_WORKSPACE/packaging/vivo-linux-system' && makepkg --nodeps --noconfirm"
