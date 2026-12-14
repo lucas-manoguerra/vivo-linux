@@ -4,7 +4,7 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 OVERLAY="$REPO_ROOT/build/archiso/overlay"
-ROOT="$(mktemp -d)"
+ROOT="$(mktemp -d /root/vivo-live-profile.XXXXXX)"
 trap 'rm -rf -- "$ROOT"' EXIT
 
 # systemd-tmpfiles rejects unsafe ownership transitions in the temporary root.
