@@ -8,17 +8,19 @@ El desarrollo se divide en etapas. Superar una etapa no autoriza automáticament
 - [x] CI valida la configuración de Niri con `niri validate`.
 - [x] CI comprueba que `.SRCINFO` coincide con `PKGBUILD`.
 - [x] CI construye `vivo-linux-system` en Arch Linux.
+- [x] CI instala y reinstala el paquete con `pacman` dentro de un root temporal aislado.
+- [x] La prueba de instalación comprueba que las configuraciones personalizadas bajo `/home` y `/etc` permanecen intactas.
 - [x] Perfil archiso versionado.
 - [x] Dependencias de construcción documentadas.
 - [x] CI prepara el perfil archiso desde el template oficial en un entorno limpio.
+- [x] Prueba automatizada del usuario y sesión Live pasa en CI.
 - [ ] ISO generada desde un entorno limpio.
 - [ ] Sumas SHA-256 generadas y verificadas.
 - [ ] Registro de versiones y fecha de construcción.
-- [x] Prueba automatizada del usuario y sesión Live pasa en CI.
 
-La CI #35 completó estas verificaciones y publicó el artefacto `vivo-linux-system-package`.
-El artefacto corresponde al paquete `vivo-linux-system 0.1.0-1`, no a una ISO.
-SHA-256 del ZIP del artefacto de Actions: `b7b4621f72d72f431cbb4b0062921dee05d6397f3792057ecb4c8120f601e60f`.
+Las ejecuciones de CI publican el paquete `vivo-linux-system-package` como artefacto de Actions. Estos artefactos son temporales y no constituyen todavía un repositorio pacman público ni firmado. La antigua CI #35 publicó `vivo-linux-system 0.1.0-1`; las versiones posteriores deben consultarse en la ejecución correspondiente.
+
+La prueba pacman usa un root temporal dentro del contenedor Arch de CI. No instala el paquete en el anfitrión ni en el ASUS. La reinstalación comprueba la preservación de archivos de configuración externos al paquete; no sustituye una futura prueba de actualización entre dos versiones distintas.
 
 ## Etapa 2 — Máquina virtual
 
