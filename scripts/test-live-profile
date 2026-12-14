@@ -27,13 +27,14 @@ install -m 0644 "$REPO_ROOT/desktop/gpui-shell/config.toml" \
 # must ship neither the Vivo keyring nor a Vivo pacman repository configuration.
 if grep -Eq '^[[:space:]]*vivo-linux-keyring([[:space:]]|$)' \
   "$REPO_ROOT/build/archiso/packages.x86_64"; then
-  printf 'Unapproved Vivo keyring package must not enter the Live image.\n' >&2
+  printf 'Unapproved Vivo keyring package must not enter the Live image.\\n' >&2
   exit 1
 fi
-if find "$OVERLAY" -type f \
-  \( -path '*/etc/pacman.conf' -o -path '*/etc/pacman.d/*' \
-     -o -path '*/usr/share/pacman/keyrings/vivo*' \) -print -quit | grep -q .; then
-  printf 'Live overlay must not configure an unapproved Vivo repository or keyring.\n' >&2
+overlay_trust_config="$(find "$OVERLAY" -type f \
+  \\( -path '*/etc/pacman.conf' -o -path '*/etc/pacman.d/*' \
+     -o -path '*/usr/share/pacman/keyrings/vivo*' \\) -print -quit)"
+if [[ -n "$overlay_trust_config" ]]; then
+  printf 'Live overlay must not configure an unapproved Vivo repository or keyring.\\n' >&2
   exit 1
 fi
 
@@ -43,12 +44,12 @@ fi
 # ownership transition while resolving paths below --root.
 chown -R 0:0 "$ROOT"
 systemd-sysusers --root="$ROOT"
-printf 'Temporary-root ownership before tmpfiles:\n'
+printf 'Temporary-root ownership before tmpfiles:\\n'
 stat -c '%u:%g %a %n' / /tmp "$ROOT" "$ROOT/home"
 systemd-tmpfiles --root="$ROOT" --create --prefix=/home/vivo
 
 grep -q '^vivo:x:1000:' "$ROOT/etc/passwd"
-grep -q '^root:!\*:' "$ROOT/etc/shadow"
+grep -q '^root:!\\*:' "$ROOT/etc/shadow"
 grep -q -- '--autologin vivo' \
   "$ROOT/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 grep -q 'exec niri-session -l' "$ROOT/etc/skel/.bash_profile"
