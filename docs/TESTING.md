@@ -5,7 +5,7 @@ El desarrollo se divide en etapas. Superar una etapa no autoriza automáticament
 ## Etapa 1 — Construcción y CI
 
 - [x] CI valida sintaxis Bash y ShellCheck.
-- [x] CI valida la configuración de Niri con `niri validate`.
+- [ ] CI valida la configuración de Niri con `niri validate` (ejecución pendiente).
 - [x] CI comprueba que `.SRCINFO` coincide con `PKGBUILD`.
 - [x] CI construye `vivo-linux-system` en Arch Linux.
 - [ ] Perfil archiso versionado.
