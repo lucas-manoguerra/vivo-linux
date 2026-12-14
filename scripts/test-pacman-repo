@@ -75,10 +75,14 @@ UNSIGNED_PACKAGE_ROOT="$TEMP/unsigned-package-root"
 mkdir -p "$UNSIGNED_PACKAGE_ROOT/var/lib/pacman" "$TEMP/unsigned-package-cache"
 UNSIGNED_PACKAGE_ARGS=(--root "$UNSIGNED_PACKAGE_ROOT" --dbpath "$UNSIGNED_PACKAGE_ROOT/var/lib/pacman" --config "$TEMP/pacman.conf" --noconfirm --cachedir "$TEMP/unsigned-package-cache")
 pacman "${UNSIGNED_PACKAGE_ARGS[@]}" -Sy
+PACKAGE_BASENAME=$(basename "$PACKAGE_FILE")
+rm -f "$TEMP/cache/$PACKAGE_BASENAME" "$TEMP/cache/$PACKAGE_BASENAME.sig"
+rm -f "$CLIENT_ROOT/var/cache/pacman/pkg/$PACKAGE_BASENAME" "$CLIENT_ROOT/var/cache/pacman/pkg/$PACKAGE_BASENAME.sig"
+rm -f "$TEMP/unsigned-package-cache/$PACKAGE_BASENAME" "$TEMP/unsigned-package-cache/$PACKAGE_BASENAME.sig"
 mv "$PACKAGE_FILE.sig" "$TEMP/package-signature.saved"
 if pacman "${UNSIGNED_PACKAGE_ARGS[@]}" -S --assume-installed pacman=1 --assume-installed sudo=1 "$PACKAGE_NAME" > "$TEMP/unsigned-package.log" 2>&1; then
   mv "$TEMP/package-signature.saved" "$PACKAGE_FILE.sig"
-  printf 'Strict pacman policy unexpectedly accepted an unsigned package.\\n' >&2
+  printf 'Strict pacman policy unexpectedly accepted an unsigned package.\n' >&2
   exit 1
 fi
 mv "$TEMP/package-signature.saved" "$PACKAGE_FILE.sig"
@@ -89,7 +93,7 @@ UNSIGNED_DATABASE_ARGS=(--root "$UNSIGNED_DATABASE_ROOT" --dbpath "$UNSIGNED_DAT
 mv "$OUTPUT/vivo.db.tar.zst.sig" "$TEMP/database-signature.saved"
 if pacman "${UNSIGNED_DATABASE_ARGS[@]}" -Sy > "$TEMP/unsigned-database.log" 2>&1; then
   mv "$TEMP/database-signature.saved" "$OUTPUT/vivo.db.tar.zst.sig"
-  printf 'Strict pacman policy unexpectedly accepted an unsigned repository database.\\n' >&2
+  printf 'Strict pacman policy unexpectedly accepted an unsigned repository database.\n' >&2
   exit 1
 fi
 mv "$TEMP/database-signature.saved" "$OUTPUT/vivo.db.tar.zst.sig"
