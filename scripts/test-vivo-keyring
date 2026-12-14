@@ -29,16 +29,13 @@ REVOKED_FPR=$(gpg --batch --with-colons --list-secret-keys "$REVOKED_UID" |
 test -n "$REVOKED_FPR"
 test "$TRUSTED_FPR" != "$REVOKED_FPR"
 
-# Export the revoked candidate before revoking its source key. This simulates
-# a distributed keyring containing the old public certificate plus a
-# distribution-side revocation directive.
+# The public certificate remains intact; pacman-key applies the
+# distribution-side revocation directive from vivo-revoked during population.
 mkdir -p "$TEMP/keyrings"
 gpg --batch --export "$TRUSTED_FPR" "$REVOKED_FPR" > "$TEMP/keyrings/vivo.gpg"
 test -s "$TEMP/keyrings/vivo.gpg"
 printf '%s:6:\n' "$TRUSTED_FPR" > "$TEMP/keyrings/vivo-trusted"
 printf '%s\n' "$REVOKED_FPR" > "$TEMP/keyrings/vivo-revoked"
-
-gpg --batch --yes --quick-revoke-key "$REVOKED_FPR" 0 "CI revocation fixture" >/dev/null
 
 PACMAN_GNUPG="$TEMP/pacman-gnupg"
 pacman-key --gpgdir "$PACMAN_GNUPG" --init
