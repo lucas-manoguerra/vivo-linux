@@ -23,6 +23,10 @@ install -m 0644 "$REPO_ROOT/desktop/gpui-shell/config.toml" \
   "$ROOT/etc/skel/.config/gpuishell/config.toml"
 
 # Exercise the actual systemd account and tmpfiles parsers in an isolated root.
+# Docker bind mounts may expose the temporary directory with the runner UID;
+# normalize the entire test root after assembling it so tmpfiles sees no unsafe
+# ownership transition while resolving paths below --root.
+chown -R 0:0 "$ROOT"
 systemd-sysusers --root="$ROOT"
 systemd-tmpfiles --root="$ROOT" --create --prefix=/home/vivo
 
