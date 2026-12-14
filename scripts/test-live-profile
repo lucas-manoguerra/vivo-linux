@@ -7,6 +7,13 @@ OVERLAY="$REPO_ROOT/build/archiso/overlay"
 ROOT="$(mktemp -d)"
 trap 'rm -rf -- "$ROOT"' EXIT
 
+# systemd-tmpfiles rejects unsafe ownership transitions in the temporary root.
+chown root:root "$ROOT"
+chmod 0755 "$ROOT"
+mkdir -p "$ROOT/home"
+chown root:root "$ROOT/home"
+chmod 0755 "$ROOT/home"
+
 # Assemble a miniature airootfs with the exact Live overlay and shipped skeleton.
 mkdir -p "$ROOT/etc/skel/.config/niri" "$ROOT/etc/skel/.config/gpuishell"
 cp -a "$OVERLAY/." "$ROOT/"
