@@ -54,6 +54,8 @@ test -s "$FIXTURE_PREFIX.gpg"
 printf '%s:6:\n' "$TRUSTED_FPR" > "$FIXTURE_PREFIX-trusted"
 printf '%s\n' "$REVOKED_FPR" > "$FIXTURE_PREFIX-revoked"
 
+bash scripts/validate-vivo-keyring "$SYSTEM_KEYRING_DIR" "$TRUSTED_FPR"
+
 PACMAN_GNUPG="$TEMP/pacman-gnupg"
 pacman-key --gpgdir "$PACMAN_GNUPG" --init
 pacman-key --gpgdir "$PACMAN_GNUPG" --populate vivo
