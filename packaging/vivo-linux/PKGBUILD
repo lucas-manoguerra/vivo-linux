@@ -1,0 +1,27 @@
+# Maintainer: Vivo Linux contributors
+pkgname=vivo-linux-system
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Base configuration and maintenance command for Vivo Linux'
+arch=('any')
+url='https://github.com/lucas-manoguerra/vivo-linux'
+license=('MIT')
+depends=('pacman' 'sudo')
+
+# Pin the source tree to an immutable commit. Update this commit and pkgrel
+# deliberately for each reviewed release; never build from a floating branch.
+_source_commit=b7f0a8bc86428f1eb47496222e5e424c3e8819e5b686c36812590b2e32dff77a
+source=("vivo-linux::git+https://github.com/lucas-manoguerra/vivo-linux.git#commit=${_source_commit}")
+sha256sums=('SKIP')
+
+package() {
+  cd "${srcdir}/vivo-linux"
+
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  install -Dm755 scripts/vivo-update "${pkgdir}/usr/bin/vivo-update"
+  install -Dm644 desktop/niri/config.kdl \
+    "${pkgdir}/usr/share/vivo-linux/defaults/niri/config.kdl"
+  install -Dm644 desktop/gpui-shell/config.toml \
+    "${pkgdir}/usr/share/vivo-linux/defaults/gpuishell/config.toml"
+}
