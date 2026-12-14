@@ -33,6 +33,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 - [Mapa de archivos del repositorio y rutas instaladas](docs/FILE_LAYOUT.md)
 - [Revisión arquitectónica de Omarchy y patrones aplicables](docs/OMARCHY_ARCHITECTURE_REVIEW.md)
 - [Actualizaciones y distribución de paquetes](docs/UPDATES.md)
+- [Repositorio pacman firmado y modelo de confianza](docs/PACKAGE_REPOSITORY.md)
 - [Empaquetado del sistema Vivo Linux](packaging/vivo-linux-system/README.md)
 - [Inventario de hardware](docs/HARDWARE.md)
 - [Diseño e integración del escritorio](docs/DESKTOP.md)
@@ -49,7 +50,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 2. Seleccionar paquetes y preparar configuraciones iniciales. (en curso)
 3. Preparar perfil archiso y sesión Live. (perfil preparado; falta ISO)
 4. Empaquetar GPUi Shell de forma reproducible y confirmar su licencia.
-5. Completar el paquete `vivo-linux-system`; después, publicar un repositorio firmado y CI de distribución.
+5. Completar el paquete `vivo-linux-system`; preparar firma y publicación de repositorio pacman (herramientas de ensamblado y pruebas implementadas; falta clave/hosting de producción).
 6. Construir una ISO y probarla en una máquina virtual.
 7. Validar instalación, actualización y recuperación en VM.
 8. Probar la sesión Live en el VivoBook y validar el hardware.
@@ -61,8 +62,8 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado. Se está ampliando esa validación para probar la actualización real entre dos versiones del paquete.
+El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado, incluida la actualización real entre dos versiones, y ensambla un repositorio de prueba con firmas OpenPGP efímeras.
 
-Todavía no se construye una ISO en CI. GPUi Shell permanece fuera de la imagen hasta resolver su licencia upstream, el empaquetado reproducible y las pruebas de ejecución. Tampoco existe aún un repositorio binario Vivo firmado: `vivo-update` actualiza los repositorios pacman que estén configurados, pero no descarga commits de GitHub como actualizaciones del sistema.
+Todavía no se construye una ISO en CI. GPUi Shell permanece fuera de la imagen hasta resolver su licencia upstream, el empaquetado reproducible y las pruebas de ejecución. Todavía no existe un repositorio binario Vivo de producción: el constructor y su prueba con claves efímeras ya están en CI, pero faltan la clave oficial, el hosting, el bootstrap de confianza y la publicación segura. `vivo-update` actualiza los repositorios pacman que estén configurados, pero no descarga commits de GitHub como actualizaciones del sistema.
 
 No se ha formateado, particionado ni modificado el SSD interno. Las pruebas físicas se limitarán primero a una sesión Live no persistente.
