@@ -1,47 +1,39 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 OVERLAY="$REPO_ROOT/build/archiso/overlay"
 ROOT="$(mktemp -d /tmp/vivo-live-profile.XXXXXX)"
 trap 'rm -rf -- "$ROOT"' EXIT
 
-# systemd-tmpfiles rejects unsafe ownership transitions in the temporary root.
 chown root:root "$ROOT"
 chmod 0755 "$ROOT"
 mkdir -p "$ROOT/home"
 chown root:root "$ROOT/home"
 chmod 0755 "$ROOT/home"
 
-# Assemble a miniature airootfs with the exact Live overlay and shipped skeleton.
 mkdir -p "$ROOT/etc/skel/.config/niri" "$ROOT/etc/skel/.config/gpuishell"
 cp -a "$OVERLAY/." "$ROOT/"
-install -m 0644 "$REPO_ROOT/desktop/niri/config.kdl" \
+install -m 0644 "$REPO_ROOT/desktop/niri/config.kdl" \\
   "$ROOT/etc/skel/.config/niri/config.kdl"
-install -m 0644 "$REPO_ROOT/desktop/gpui-shell/config.toml" \
+install -m 0644 "$REPO_ROOT/desktop/gpui-shell/config.toml" \\
   "$ROOT/etc/skel/.config/gpuishell/config.toml"
 
-# The development Live image must not establish an unapproved package trust root.
-# Until production key custody and an independent fingerprint channel exist, it
-# must ship neither the Vivo keyring nor a Vivo pacman repository configuration.
-if grep -Eq '^[[:space:]]*vivo-linux-keyring([[:space:]]|$)' \
+# Do not establish an unapproved package trust root in the development Live image.
+if grep -Eq '^[[:space:]]*vivo-linux-keyring([[:space:]]|$)' \\
   "$REPO_ROOT/build/archiso/packages.x86_64"; then
   printf 'Unapproved Vivo keyring package must not enter the Live image.\\n' >&2
   exit 1
 fi
-overlay_trust_config="$(find "$OVERLAY" -type f \
-  \\( -path '*/etc/pacman.conf' -o -path '*/etc/pacman.d/*' \
+overlay_trust_config="$(find "$OVERLAY" -type f \\
+  \\( -path '*/etc/pacman.conf' -o -path '*/etc/pacman.d/*' \\
      -o -path '*/usr/share/pacman/keyrings/vivo*' \\) -print -quit)"
 if [[ -n "$overlay_trust_config" ]]; then
   printf 'Live overlay must not configure an unapproved Vivo repository or keyring.\\n' >&2
   exit 1
 fi
 
-# Exercise the actual systemd account and tmpfiles parsers in an isolated root.
-# Docker bind mounts may expose the temporary directory with the runner UID;
-# normalize the entire test root after assembling it so tmpfiles sees no unsafe
-# ownership transition while resolving paths below --root.
 chown -R 0:0 "$ROOT"
 systemd-sysusers --root="$ROOT"
 printf 'Temporary-root ownership before tmpfiles:\\n'
@@ -50,7 +42,7 @@ systemd-tmpfiles --root="$ROOT" --create --prefix=/home/vivo
 
 grep -q '^vivo:x:1000:' "$ROOT/etc/passwd"
 grep -q '^root:!\\*:' "$ROOT/etc/shadow"
-grep -q -- '--autologin vivo' \
+grep -q -- '--autologin vivo' \\
   "$ROOT/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 grep -q 'exec niri-session -l' "$ROOT/etc/skel/.bash_profile"
 test -d "$ROOT/home/vivo/.config/niri"
