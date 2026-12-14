@@ -8,6 +8,7 @@ El objetivo es construir un sistema reproducible, mantenible y actualizable dura
 ## Plataforma prevista
 
 - **Base:** Arch Linux x86_64.
+- **Licencia del proyecto:** MIT.
 - **Compositor:** [niri](https://github.com/niri-wm/niri).
 - **Shell de escritorio:** [GPUi Shell](https://github.com/andre-brandao/gpui-shell).
 - **Audio:** PipeWire.
