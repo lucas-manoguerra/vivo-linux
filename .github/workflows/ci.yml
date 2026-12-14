@@ -26,7 +26,7 @@ jobs:
             archlinux:latest \
             bash -euxo pipefail -c '
               pacman -Syu --noconfirm
-              pacman -S --noconfirm --needed bash base-devel git shellcheck niri systemd archiso xdg-desktop-portal-gtk
+              pacman -S --noconfirm --needed bash base-devel git gnupg shellcheck niri systemd archiso xdg-desktop-portal-gtk
               git config --system init.defaultObjectFormat sha256
               bash -n scripts/vivo-update
               bash -n build/archiso/build.sh
@@ -34,7 +34,9 @@ jobs:
               bash -n scripts/test-package
               bash -n scripts/test-package-install
               bash -n scripts/test-vivo-update
-              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile scripts/test-package scripts/test-package-install scripts/test-vivo-update
+              bash -n scripts/build-pacman-repo
+              bash -n scripts/test-pacman-repo
+              shellcheck scripts/vivo-update build/archiso/build.sh scripts/test-live-profile scripts/test-package scripts/test-package-install scripts/test-vivo-update scripts/build-pacman-repo scripts/test-pacman-repo
               bash scripts/test-vivo-update
               niri validate --config /workspace/desktop/niri/config.kdl
               bash scripts/test-live-profile
@@ -61,6 +63,7 @@ jobs:
               test -n "$NEWER_PACKAGE"
               bash scripts/test-package "$NEWER_PACKAGE"
               bash scripts/test-package-install "$OLDER_PACKAGE" "$NEWER_PACKAGE"
+              bash scripts/test-pacman-repo "$NEWER_PACKAGE"
             '
 
       - name: Upload built Arch package
