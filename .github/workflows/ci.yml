@@ -32,7 +32,7 @@ jobs:
               bash -n build/archiso/build.sh
               shellcheck scripts/vivo-update build/archiso/build.sh
               useradd --create-home builder
-              chown -R builder:builder /workspace
+              chown -R builder:builder /workspace/packaging/vivo-linux-system
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --printsrcinfo"
               su builder -c "cd /workspace/packaging/vivo-linux-system && makepkg --nodeps --noconfirm"
             '
