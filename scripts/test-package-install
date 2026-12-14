@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  printf 'Usage: %s vivo-linux-system-package.pkg.tar.zst\n' "$0" >&2
+  exit 2
+fi
+
+PACKAGE=$(realpath "$1")
+if [[ ! -f "$PACKAGE" ]]; then
+  printf 'Package not found: %s\n' "$PACKAGE" >&2
+  exit 1
+fi
+if [[ $EUID -ne 0 ]]; then
+  printf 'Run this test as root inside an isolated Arch Linux container.\n' >&2
+  exit 1
+fi
+
+ROOT=$(mktemp -d "${TMPDIR:-/tmp}/vivo-pacman-root.XXXXXX")
+cleanup() {
+  rm -rf "$ROOT"
+}
+trap cleanup EXIT
+
+mkdir -p "$ROOT/etc" "$ROOT/var/lib/pacman" \
+  "$ROOT/home/testuser/.config/niri" "$ROOT/etc/niri"
+cat > "$ROOT/etc/pacman.conf" <<'EOF'
+[options]
+Architecture = auto
+SigLevel = Optional
+EOF
+
+# Seed custom files before installation to prove the package does not own or
+# overwrite user/system configuration paths.
+printf 'user-custom-config\n' > "$ROOT/home/testuser/.config/niri/config.kdl"
+printf 'system-custom-config\n' > "$ROOT/etc/niri/config.kdl"
+
+install_package() {
+  pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+    --config "$ROOT/etc/pacman.conf" --nodeps --noconfirm -U "$PACKAGE"
+}
+
+install_package
+test -x "$ROOT/usr/bin/vivo-update"
+test -f "$ROOT/usr/share/vivo-linux/defaults/niri/config.kdl"
+test -f "$ROOT/usr/share/vivo-linux/defaults/gpuishell/config.toml"
+test -f "$ROOT/usr/share/licenses/vivo-linux-system/LICENSE"
+pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$ROOT/etc/pacman.conf" -Q vivo-linux-system
+
+# Reinstall the same built package as a transaction-level upgrade simulation.
+install_package
+grep -qx 'user-custom-config' "$ROOT/home/testuser/.config/niri/config.kdl"
+grep -qx 'system-custom-config' "$ROOT/etc/niri/config.kdl"
+
+printf 'Isolated pacman install/reinstall passed; custom configs remained intact.\n'
