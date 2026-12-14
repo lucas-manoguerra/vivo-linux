@@ -64,7 +64,8 @@ CI tests this flow with an ephemeral Ed25519 signing key and a real package
 artifact. It exports only the temporary public key into a separate pacman
 keyring, explicitly locally-signs the fingerprint, synchronizes the signed
 database, and installs the package with `SigLevel = Required TrustedOnly`
-into a temporary root. This tests the client trust and installation path; it
+into a temporary root. Negative controls also confirm that pacman rejects an
+unsigned package and an unsigned repository database. This tests the client trust and installation path; it
 does not establish production key custody, public-key distribution, or a
 production repository endpoint.
 
