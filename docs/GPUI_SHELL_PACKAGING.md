@@ -20,30 +20,64 @@ The package must build with the upstream lockfile and `cargo build --locked`.
 Do not replace the Zed Git revision with a floating branch or regenerate the lockfile
 during a release build.
 
-## Build and runtime dependencies identified upstream
+## Build dependencies and Arch mapping
 
-The upstream Nix build definition lists the following native dependencies:
+The upstream Nix build definition lists OpenSSL, Fontconfig, libxkbcommon,
+X11/XCB client libraries, Wayland, Vulkan loader, FreeType, PulseAudio client,
+PipeWire, systemd, pkg-config, Clang/libclang (bindgen), Matugen, wl-clipboard,
+and the pinned Rust toolchain.
 
-- OpenSSL
-- Fontconfig
-- libxkbcommon
-- X11 and XCB client libraries
-- Wayland
-- Vulkan loader
-- FreeType
-- PulseAudio client library
-- PipeWire
-- systemd
-- pkg-config
-- Clang/libclang (bindgen)
-- Matugen
-- wl-clipboard
-- A Rust toolchain matching `1.95.0`
+Initial Arch package-name mapping for investigation (not yet a validated PKGBUILD):
 
-Arch package names and whether each dependency belongs in `depends`,
-`makedepends`, or optional dependencies must be verified against the actual
-build before publishing a PKGBUILD. In particular, GPUI's graphics stack and
-bindgen can expose additional transitive build requirements.
+| Upstream requirement | Candidate Arch package | Likely role |
+| --- | --- | --- |
+| OpenSSL | `openssl` | build + runtime |
+| Fontconfig | `fontconfig` | build + runtime |
+| libxkbcommon | `libxkbcommon` | build + runtime |
+| X11/XCB | `libx11`, `libxcb` | build + runtime |
+| Wayland | `wayland` | build + runtime |
+| Vulkan loader | `vulkan-icd-loader` | build + runtime |
+| FreeType | `freetype2` | build + runtime |
+| PulseAudio client | `libpulse` | build + runtime |
+| PipeWire | `pipewire` | build + runtime |
+| systemd | `systemd-libs` (verify pkg-config metadata) | build + runtime |
+| pkg-config | `pkgconf` | build |
+| Clang/libclang | `clang` (verify libclang path) | build |
+| Matugen | `matugen` (availability/source to verify) | runtime + build |
+| wl-clipboard | `wl-clipboard` | runtime |
+| Rust 1.95.0 | `rustup` toolchain or pinned toolchain package | build |
+
+This list is a starting point only. Package availability, exact sonames,
+pkg-config modules, and whether each dependency is needed at runtime must be
+confirmed inside a clean Arch build container. The upstream Nix derivation also
+uses LLVM's compiler/linker toolchain and mold; test whether Arch's default
+toolchain works before adding linker overrides. Bindgen's PipeWire crates may
+need additional headers and environment configuration.
+
+## Reproducible build investigation
+
+The upstream `flake.nix` delegates to `nix/build.nix`. That derivation:
+- builds the default workspace member (`crates/app`);
+- uses the checked-in `Cargo.lock`;
+- invokes Cargo through Crane with a pinned Rust toolchain;
+- supplies native graphics/audio/system dependencies;
+- builds with LLVM and mold;
+- patches the vendored `libspa-sys` and `pipewire-sys` build scripts so
+  bindgen's macro fallback writes scratch files under `OUT_DIR`;
+- wraps the installed executable so Matugen and wl-clipboard are on PATH.
+
+The bindgen workaround is a specific risk for a native Arch PKGBUILD. Do not
+silently omit it if a clean build demonstrates the same failure. Any patch must
+be documented, minimal, and tied to the pinned upstream revision.
+
+A future package validation sequence should use a clean Arch container:
+1. Install only declared build dependencies and the exact Rust toolchain.
+2. Fetch the immutable upstream commit and verify its source checksum.
+3. Run `cargo build --release --locked -p gpuishell` (confirm the package
+   selection against the workspace before finalizing the command).
+4. Inspect the binary with `file`, `lddtree`/equivalent, and `readelf`.
+5. Run the binary in a Niri Wayland session and exercise its integrations.
+6. Build and inspect a pacman package without installing it on the host.
 
 ## Integration with Niri
 
@@ -57,25 +91,31 @@ GPUi Shell creates its default configuration on first launch at
 `~/.config/gpuishell/config.toml`. Vivo Linux will continue to ship its own
 managed default configuration separately from the upstream application binary.
 
-## Packaging blockers and validation
+## Licensing and release-asset blockers
 
 1. Confirm the upstream license and redistribution terms for the exact release
    and its bundled assets before publishing a binary package. The inspected
-   `v0.1.3` repository tree did not expose a root-level LICENSE, COPYING, or
-   NOTICE file. Its Cargo manifests also omit package-level license metadata.
-   Obtain an explicit license statement from the upstream maintainer before
-   redistributing the application or bundled assets; do not assume Vivo Linux's
+   `v0.1.3` source tree did not expose a root-level LICENSE, COPYING, or NOTICE
+   file. Its Cargo manifests also omit package-level license metadata. The
+   source tree contains an icons license file, but that does not establish the
+   license of the application or all bundled assets.
+2. The GitHub `v0.1.3` release metadata lists a standalone `gpuishell` asset
+   of 651 bytes and an `gpuishell-x86_64-linux.tar.gz` asset of 403 bytes.
+   Those sizes are not credible as a complete application binary/archive; do
+   not use these release assets as installable binaries without independently
+   verifying their contents and checksums.
+3. Obtain an explicit license statement from the upstream maintainer before
+   redistributing the application or bundled assets. Do not assume Vivo Linux's
    MIT license applies to upstream code.
-2. Verify whether the upstream release binary assets are complete, reproducible,
-   and suitable for redistribution. Prefer a source build until that is confirmed.
-3. Build on Arch Linux with the pinned Rust toolchain and `--locked`.
-4. Inspect the resulting binary's shared-library requirements and runtime
+4. Build on Arch Linux with the pinned Rust toolchain and `--locked`.
+5. Inspect the resulting binary's shared-library requirements and runtime
    behavior under Niri on Wayland.
-5. Test launcher, bar, audio, brightness, network, notification, and power
+6. Test launcher, bar, audio, brightness, network, notification, and power
    integrations before including GPUi Shell in the default Live session.
 
 ## Current decision
 
 GPUi Shell is the intended desktop shell, but no Vivo Linux package is declared
 ready yet. Keep it out of the ISO package list until licensing, dependency
-closure, build reproducibility, and runtime tests have passed.
+closure, build reproducibility, release source integrity, and runtime tests
+have passed.
