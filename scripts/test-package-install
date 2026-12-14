@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-  printf 'Usage: %s vivo-linux-system-package.pkg.tar.zst\n' "$0" >&2
+if [[ $# -ne 2 ]]; then
+  printf 'Usage: %s older-package.pkg.tar.zst newer-package.pkg.tar.zst\n' "$0" >&2
   exit 2
 fi
 
-PACKAGE=$(realpath "$1")
-if [[ ! -f "$PACKAGE" ]]; then
-  printf 'Package not found: %s\n' "$PACKAGE" >&2
-  exit 1
-fi
+OLDER_PACKAGE=$(realpath "$1")
+NEWER_PACKAGE=$(realpath "$2")
+for package in "$OLDER_PACKAGE" "$NEWER_PACKAGE"; do
+  if [[ ! -f "$package" ]]; then
+    printf 'Package not found: %s\n' "$package" >&2
+    exit 1
+  fi
+done
 if [[ $EUID -ne 0 ]]; then
   printf 'Run this test as root inside an isolated Arch Linux container.\n' >&2
   exit 1
@@ -41,20 +44,25 @@ SUDO_VERSION=$(pacman -Q sudo | awk '{print $2}')
 install_package() {
   pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
     --config "$ROOT/etc/pacman.conf" --assume-installed "pacman=$PACMAN_VERSION" \
-    --assume-installed "sudo=$SUDO_VERSION" --noconfirm -U "$PACKAGE"
+    --assume-installed "sudo=$SUDO_VERSION" --noconfirm -U "$1"
 }
 
-install_package
+install_package "$OLDER_PACKAGE"
 test -x "$ROOT/usr/bin/vivo-update"
 test -f "$ROOT/usr/share/vivo-linux/defaults/niri/config.kdl"
 test -f "$ROOT/usr/share/vivo-linux/defaults/gpuishell/config.toml"
 test -f "$ROOT/usr/share/licenses/vivo-linux-system/LICENSE"
-pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
-  --config "$ROOT/etc/pacman.conf" -Q vivo-linux-system
 
-# Reinstall the same built package as a transaction-level upgrade simulation.
-install_package
+OLD_VERSION=$(pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$ROOT/etc/pacman.conf" -Q vivo-linux-system | awk '{print $2}')
+install_package "$NEWER_PACKAGE"
+NEW_VERSION=$(pacman --root "$ROOT" --dbpath "$ROOT/var/lib/pacman" \
+  --config "$ROOT/etc/pacman.conf" -Q vivo-linux-system | awk '{print $2}')
+
+test "$OLD_VERSION" != "$NEW_VERSION"
+test "$NEW_VERSION" = "$(pacman -Qp "$NEWER_PACKAGE" | awk '{print $2}')"
 grep -qx 'user-custom-config' "$ROOT/home/testuser/.config/niri/config.kdl"
 grep -qx 'system-custom-config' "$ROOT/etc/niri/config.kdl"
 
-printf 'Isolated pacman install/reinstall passed; custom configs remained intact.\n'
+printf 'Isolated pacman upgrade passed: %s -> %s; custom configs remained intact.\n' \
+  "$OLD_VERSION" "$NEW_VERSION"
