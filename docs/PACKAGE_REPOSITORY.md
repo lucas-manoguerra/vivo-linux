@@ -2,9 +2,10 @@
 
 ## Status
 
-The repository assembly tool and its isolated test are implemented. CI is
-being extended to create an ephemeral signing key, build a repository from the
-CI package, and verify both package and database signatures.
+The repository assembly tool and its isolated test are implemented. CI creates
+an ephemeral signing key, builds a repository from the CI package, verifies
+package and database signatures, and exercises installation through a real
+pacman client using an isolated root and keyring with strict signature checks.
 
 **There is no public Vivo Linux package repository yet.** No signing key,
 fingerprint, URL, production trust configuration, or publication workflow has
@@ -60,8 +61,12 @@ The signing key is selected explicitly; there is no implicit default-key
 fallback.
 
 CI tests this flow with an ephemeral Ed25519 signing key and a real package
-artifact. This proves repository assembly and signature verification in the
-test environment, not production key custody or client trust bootstrap.
+artifact. It exports only the temporary public key into a separate pacman
+keyring, explicitly locally-signs the fingerprint, synchronizes the signed
+database, and installs the package with `SigLevel = Required TrustedOnly`
+into a temporary root. This tests the client trust and installation path; it
+does not establish production key custody, public-key distribution, or a
+production repository endpoint.
 
 ## Intended client configuration (not enabled yet)
 
