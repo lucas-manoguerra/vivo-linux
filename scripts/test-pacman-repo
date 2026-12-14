@@ -68,4 +68,30 @@ pacman "${PACMAN_ARGS[@]}" -S --assume-installed pacman=1 --assume-installed sud
 test -x "$CLIENT_ROOT/usr/bin/vivo-update"
 test -s "$CLIENT_ROOT/usr/share/licenses/vivo-linux-system/LICENSE"
 
+
+# Negative controls: strict policy must reject an unsigned package and an
+# unsigned repository database, each from a fresh client root/cache.
+UNSIGNED_PACKAGE_ROOT="$TEMP/unsigned-package-root"
+mkdir -p "$UNSIGNED_PACKAGE_ROOT/var/lib/pacman" "$TEMP/unsigned-package-cache"
+UNSIGNED_PACKAGE_ARGS=(--root "$UNSIGNED_PACKAGE_ROOT" --dbpath "$UNSIGNED_PACKAGE_ROOT/var/lib/pacman" --config "$TEMP/pacman.conf" --noconfirm --cachedir "$TEMP/unsigned-package-cache")
+pacman "${UNSIGNED_PACKAGE_ARGS[@]}" -Sy
+mv "$PACKAGE_FILE.sig" "$TEMP/package-signature.saved"
+if pacman "${UNSIGNED_PACKAGE_ARGS[@]}" -S --assume-installed pacman=1 --assume-installed sudo=1 "$PACKAGE_NAME" > "$TEMP/unsigned-package.log" 2>&1; then
+  mv "$TEMP/package-signature.saved" "$PACKAGE_FILE.sig"
+  printf 'Strict pacman policy unexpectedly accepted an unsigned package.\\n' >&2
+  exit 1
+fi
+mv "$TEMP/package-signature.saved" "$PACKAGE_FILE.sig"
+
+UNSIGNED_DATABASE_ROOT="$TEMP/unsigned-database-root"
+mkdir -p "$UNSIGNED_DATABASE_ROOT/var/lib/pacman" "$TEMP/unsigned-database-cache"
+UNSIGNED_DATABASE_ARGS=(--root "$UNSIGNED_DATABASE_ROOT" --dbpath "$UNSIGNED_DATABASE_ROOT/var/lib/pacman" --config "$TEMP/pacman.conf" --noconfirm --cachedir "$TEMP/unsigned-database-cache")
+mv "$OUTPUT/vivo.db.tar.zst.sig" "$TEMP/database-signature.saved"
+if pacman "${UNSIGNED_DATABASE_ARGS[@]}" -Sy > "$TEMP/unsigned-database.log" 2>&1; then
+  mv "$TEMP/database-signature.saved" "$OUTPUT/vivo.db.tar.zst.sig"
+  printf 'Strict pacman policy unexpectedly accepted an unsigned repository database.\\n' >&2
+  exit 1
+fi
+mv "$TEMP/database-signature.saved" "$OUTPUT/vivo.db.tar.zst.sig"
+
 printf 'Signed pacman repository and strict client installation test passed for %s.\n' "$PACKAGE_NAME"
