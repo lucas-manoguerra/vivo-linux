@@ -14,7 +14,7 @@ El objetivo es un paquete separado, `vivo-linux-keyring`, que contenga solo mate
 - `/usr/share/pacman/keyrings/vivo-trusted`: huellas completas autorizadas.
 - `/usr/share/pacman/keyrings/vivo-revoked`: huellas revocadas, cuando existan.
 
-El paquete nunca contiene la clave privada. Su contenido se genera y revisa como parte del proceso de release, no en cada build de CI. Los nombres y el formato deben verificarse contra la versión de pacman soportada al implementar el paquete.
+El paquete nunca contiene la clave privada. Su contenido se genera y revisa como parte del proceso de release, no en cada build de CI. El formato coincide con `pacman-key --populate`: `vivo.gpg` contiene las claves públicas, `vivo-trusted` usa líneas de ownertrust (`HUELLA_COMPLETA:6:`) y `vivo-revoked` contiene huellas a deshabilitar. `pacman-key --populate-from DIRECTORIO vivo` permite probar el flujo sin escribir en `/usr/share/pacman/keyrings`. CI valida población, confianza y revocación con claves efímeras. La implementación del paquete de producción sigue bloqueada hasta aprobar la clave real.
 
 La ISO oficial deberá incluir una versión revisada de ese paquete y ejecutar la población del keyring Vivo durante la preparación de la imagen Live, sin activar el repositorio si no hay endpoint estable. Cada release ISO deberá publicar checksum y firma de release; la huella de la clave de release deberá anunciarse por un canal independiente. La verificación de la ISO autentica el keyring incluido en ella.
 
@@ -54,4 +54,4 @@ El hostname es un marcador no funcional. No instalar ni activar el fragmento mie
 
 ## Lo que ya prueba CI
 
-CI genera una clave Ed25519 descartable, construye un repositorio local, importa la clave pública en un keyring pacman temporal, firma localmente la huella efímera, sincroniza e instala con `Required TrustedOnly`. También prueba que un paquete sin firma y una base de datos sin firma sean rechazados. Esta prueba valida el mecanismo de pacman; no valida identidad, custodia o distribución de una clave de producción ni la firma de una ISO.
+CI genera claves Ed25519 descartables y prueba `pacman-key --populate-from` en un GPGDir aislado, incluida la confianza y deshabilitación de una clave revocada. Además construye un repositorio local, importa la clave pública en un keyring pacman temporal, firma localmente la huella efímera, sincroniza e instala con `Required TrustedOnly`. También prueba que un paquete sin firma y una base de datos sin firma sean rechazados. Esta prueba valida el mecanismo de pacman; no valida identidad, custodia o distribución de una clave de producción ni la firma de una ISO.
