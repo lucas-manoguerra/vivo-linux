@@ -69,6 +69,7 @@ archiso overlay:
 - `docs/**`: architecture, hardware, desktop, update, testing, and reference
   documentation.
 - `scripts/test-*`: isolated validation tools.
+- `scripts/build-pacman-repo`: assembles a locally signed repository in a new output directory; not installed.
 - `build/archiso/build.sh`, `build/archiso/packages.x86_64`, and the
   archiso profile preparation logic: build inputs and tooling.
 - `packaging/vivo-linux-system/PKGBUILD`, `.SRCINFO`, and package README:
@@ -97,6 +98,9 @@ archiso overlay:
 ## 5. Deliberately not modeled yet
 
 There is not yet a separate settings package, a first-boot provisioning
-framework, a migration runner, a signed package repository, or a GPUi Shell
-binary package. Those should be introduced only with a concrete lifecycle
-requirement, reproducible packaging, tests, and a clear ownership boundary.
+framework, a migration runner, a production signing key or published package
+repository, or a GPUi Shell binary package. Local signed-repository assembly
+is implemented and tested with ephemeral CI keys, but no production trust
+bootstrap or publication exists. Introduce further components only with a
+concrete lifecycle requirement, reproducible packaging, tests, and a clear
+ownership boundary.
