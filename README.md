@@ -50,7 +50,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 2. Seleccionar paquetes y preparar configuraciones iniciales. (en curso)
 3. Preparar perfil archiso y sesión Live. (perfil preparado; falta ISO)
 4. Empaquetar GPUi Shell de forma reproducible y confirmar su licencia.
-5. Completar el paquete `vivo-linux-system`; preparar firma y publicación de repositorio pacman (herramientas de ensamblado y pruebas implementadas; falta clave/hosting de producción).
+5. Completar el paquete `vivo-linux-system`; preparar firma y publicación de repositorio pacman (constructor, prueba de firmas y cliente pacman aislado validados en CI; falta clave/hosting de producción).
 6. Construir una ISO y probarla en una máquina virtual.
 7. Validar instalación, actualización y recuperación en VM.
 8. Probar la sesión Live en el VivoBook y validar el hardware.
@@ -62,7 +62,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 
 ## Estado actual
 
-El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado, incluida la actualización real entre dos versiones, y ensambla un repositorio de prueba con firmas OpenPGP efímeras.
+El perfil archiso se prepara correctamente en CI, y el workflow valida scripts, configuración de Niri, sesión Live, metadatos del paquete y construcción de `vivo-linux-system 0.1.0-2`. También prueba operaciones de pacman dentro de un root temporal aislado, incluida la actualización real entre dos versiones, y ensambla un repositorio de prueba con firmas OpenPGP efímeras, comprueba la confianza en un keyring aislado y verifica la instalación desde ese repositorio con política estricta de firmas.
 
 Todavía no se construye una ISO en CI. GPUi Shell permanece fuera de la imagen hasta resolver su licencia upstream, el empaquetado reproducible y las pruebas de ejecución. Todavía no existe un repositorio binario Vivo de producción: el constructor y su prueba con claves efímeras ya están en CI, pero faltan la clave oficial, el hosting, el bootstrap de confianza y la publicación segura. `vivo-update` actualiza los repositorios pacman que estén configurados, pero no descarga commits de GitHub como actualizaciones del sistema.
 
