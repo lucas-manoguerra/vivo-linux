@@ -79,6 +79,29 @@ A future package validation sequence should use a clean Arch container:
 5. Run the binary in a Niri Wayland session and exercise its integrations.
 6. Build and inspect a pacman package without installing it on the host.
 
+## Runtime helper commands confirmed from upstream Nix wrapper
+
+The pinned upstream `nix/build.nix` wraps the installed `gpuishell` executable
+with both Matugen and wl-clipboard on `PATH`. Its comments identify wallpaper
+theming as a Matugen subprocess integration and clipboard history as a
+wl-clipboard integration. These are not captured by the ELF `DT_NEEDED`
+list, so a successful `ldd` check alone is insufficient.
+
+Arch package mapping is now confirmed for the current official repositories:
+`matugen` is available in `extra`, and `wl-clipboard` is the Arch package
+providing `wl-copy` and `wl-paste`. The Live package manifest already lists
+`wl-clipboard` but does not yet list `matugen`; do not add Matugen to the
+image until the GPUi Shell license gate is resolved and its feature set is
+approved for the Live profile. Matugen is a separate GPL-2.0-only package;
+that license does not grant or determine the license of GPUi Shell.
+
+The dedicated Arch build workflow now installs these helper packages and
+checks that `matugen`, `wl-copy`, and `wl-paste` are present in the clean
+container. This verifies helper availability in the build environment, not
+that the application has been run or that every optional integration works.
+The eventual pacman package must declare the appropriate runtime dependencies
+and ensure these commands are on the executable's runtime `PATH`.
+
 ## Integration with Niri
 
 The upstream installation guide documents this Niri startup entry:
