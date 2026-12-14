@@ -30,6 +30,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 ## Documentación
 
 - [Arquitectura y decisiones técnicas](docs/ARCHITECTURE.md)
+- [Mapa de archivos del repositorio y rutas instaladas](docs/FILE_LAYOUT.md)
 - [Revisión arquitectónica de Omarchy y patrones aplicables](docs/OMARCHY_ARCHITECTURE_REVIEW.md)
 - [Actualizaciones y distribución de paquetes](docs/UPDATES.md)
 - [Empaquetado del sistema Vivo Linux](packaging/vivo-linux-system/README.md)
