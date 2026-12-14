@@ -34,6 +34,7 @@ El inventario completo y los datos pendientes de confirmar están en [docs/HARDW
 - [Revisión arquitectónica de Omarchy y patrones aplicables](docs/OMARCHY_ARCHITECTURE_REVIEW.md)
 - [Actualizaciones y distribución de paquetes](docs/UPDATES.md)
 - [Repositorio pacman firmado y modelo de confianza](docs/PACKAGE_REPOSITORY.md)
+- [Bootstrap, rotación y revocación de claves](docs/TRUST_BOOTSTRAP.md)
 - [Empaquetado del sistema Vivo Linux](packaging/vivo-linux-system/README.md)
 - [Inventario de hardware](docs/HARDWARE.md)
 - [Diseño e integración del escritorio](docs/DESKTOP.md)
