@@ -115,7 +115,8 @@ Vivo Linux can grow toward that model incrementally:
 - physical-hardware acceptance: only after explicit authorization.
 
 The current CI validates package construction and isolated package operations,
-including a signed repository sync and strict-signature client installation,
+including a signed repository sync, strict-signature client installation,
+and rejection of unsigned packages and databases,
 and prepares the archiso profile. It does not yet build or boot a complete ISO.
 
 ## Patterns not to copy blindly
